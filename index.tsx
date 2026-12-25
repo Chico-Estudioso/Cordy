@@ -41,9 +41,9 @@ for (const event of questFluxEvents) {
 
 export default definePlugin({
     name: "Cordy",
-    description: "Suite modular de add-ons para Vencord. Incluye Misiones de Discord (Quests) completables manualmente y espacio para nuevos módulos.",
+    description: "Suite modular de add-ons para Vencord con Misiones de Discord (Quests) configurables e indicador de dispositivo en mensajes.",
     tags: ["Utility", "Customisation"],
-    searchTerms: ["cordy", "quests", "misiones", "orbs", "orbes", "suite", "addons"],
+    searchTerms: ["cordy", "quests", "misiones", "orbs", "orbes", "suite", "addons", "dispositivo", "device", "plataforma"],
     authors: [{ name: "Chico-Estudioso", id: 144903323n }],
     settings,
     settingsAboutComponent: CordyPanel,

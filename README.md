@@ -1,15 +1,15 @@
 # Cordy
 
-Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Por ahora incluye un primer módulo, **Misiones**, que permite completar manualmente **Discord Quests** (incluidas las que dan **Orbs** para el perfil) sin necesidad de jugar al juego ni poseer la plataforma, con control manual por misión.
+Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables y **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins.
 
 > [!WARNING]
-> Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta. Cordy no garantiza que Discord no detecte estas peticiones ni que las recompensas se acrediten. Úsalo solo en tu propia cuenta y bajo tu responsabilidad.
+> Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta (incluida la suspensión de acceso a Quests o el Account Standing). Cordy no garantiza que Discord no detecte estas peticiones ni que las recompensas se acrediten. Úsalo solo en tu propia cuenta y bajo tu responsabilidad.
 
 ## Estado
 
-- Versión actual: **v0.1.0** (2026-12-24).
-- Módulo incluido: **Misiones** (`quests`).
-- Arquitectura preparada para añadir más add-ons como submódulos independientes.
+- Versión actual: **v0.2.0** (2026-12-25).
+- Módulos incluidos: **Misiones** (`quests`) y **Dispositivo** (`device-indicator`).
+- Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord.
 
 ## Módulo Misiones
 
@@ -19,31 +19,62 @@ Cada misión muestra:
 
 - Nombre, aplicación y recompensa (por ejemplo, `+30 Orbs`).
 - Estado (`Sin inscribir`, `En curso`, `Completada · recompensa pendiente` o `Reclamada`).
-- Tareas, progreso y objetivo de cada una.
+- Tareas, progreso, objetivo y notas de cada una.
 - Botones **Completar misión**, **Detener misión** y **Reclamar recompensa**.
 
-Al pulsar **Completar misión**, Cordy se inscribe en la misión si aún no lo estabas y ejecuta únicamente la primera tarea compatible. Solo se permite **un trabajo activo a la vez** para reducir el riesgo. Al terminar, la recompensa se reclama de forma manual.
+Al pulsar **Completar misión**, Cordy se inscribe en la misión si aún no lo estabas y ejecuta las tareas con la estrategia configurada. Solo se permite **un trabajo activo a la vez** para reducir el riesgo. Si una misión `OR` ofrece varias tareas, Cordy prueba la siguiente tarea ejecutable si la primera falla; en misiones `AND` intenta todas las necesarias. Al terminar, la recompensa se reclama de forma manual.
 
-### Tareas soportadas
+### Estrategias configurables
 
-| Tarea | Estado | Notas |
+Cada familia de tareas tiene su propia estrategia en los ajustes de Cordy:
+
+- **Jugar en PC (`PLAY_ON_DESKTOP`, `PLAY_ON_DESKTOP_V2`)**: `auto` intenta primero un heartbeat directo por API, válido para cualquier juego y plataforma, y si Discord lo rechaza o no acredita progreso recurre a la simulación local del proceso. `direct` usa solo heartbeat directo; `spoof` usa solo la simulación local de `RunningGameStore` (requiere app de escritorio).
+- **Transmitir en PC (`STREAM_ON_DESKTOP`)**: `auto` intenta heartbeat directo con una clave de voz o DM real y, si falla, mantiene la simulación local con Go Live. `direct` usa solo la API; `spoof` solo la simulación local.
+- **Consolas (`PLAY_ON_XBOX`, `PLAY_ON_PLAYSTATION`)**: `auto` intenta heartbeat directo y, si falla, inicia el seguimiento de consola de Discord. `direct` o `console` fuerzan una sola vía.
+- **Logros (`ACHIEVEMENT_IN_ACTIVITY`, `ACHIEVEMENT_IN_GAME`)**: `ACHIEVEMENT_IN_ACTIVITY` usa heartbeat directo y, en modo `auto`, puede recurrir al bypass OAuth con el backend Discord Says de la actividad si activas explícitamente **Permitir bypass de logros por OAuth (riesgo alto)**. `ACHIEVEMENT_IN_GAME` intenta heartbeat directo, pero Discord valida ese logro con el juego vinculado.
+- **Tareas desconocidas**: se intentan completar mediante heartbeat directo con la aplicación de la misión y las notas indican que no es un tipo conocido.
+
+La simulación local de juego parchea `RunningGameStore` (`getRunningGames`, `getGameForPID`, `getVisibleGame`, `getVisibleRunningGames`, `getCandidateGames` y `getRunningDiscordApplicationIds`) con metadatos reales de la aplicación, y puede mantener la sesión simulada una cola aleatoria configurable tras completar la misión. Todo se restaura al detener, desactivar el módulo o reconectar.
+
+### Tareas y estado real
+
+| Tarea | Estrategia | Notas |
 | --- | --- | --- |
-| `WATCH_VIDEO` | Compatible | Envía el progreso del vídeo en tiempo real sin reproducirlo. |
-| `WATCH_VIDEO_ON_MOBILE` | Compatible | Igual que la anterior, sin usar el móvil. |
-| `PLAY_ON_DESKTOP` | Compatible | Simula que el juego está abierto en segundo plano; no requiere instalarlo. |
-| `STREAM_ON_DESKTOP` | Compatible con condiciones | Simula la aplicación en emisión, pero debes iniciar una transmisión en un canal de voz con al menos un espectador para que Discord cuente el progreso. |
-| `PLAY_ACTIVITY` | Compatible | Envía heartbeats de actividad sin abrir el juego. |
-| `PLAY_ON_XBOX` | Limitada | Intenta iniciar el seguimiento de consola de Discord. Requiere una cuenta de Xbox vinculada y en línea jugando al juego; no se puede simular desde PC. |
-| `PLAY_ON_PLAYSTATION` | Limitada | Igual que Xbox, con cuenta de PlayStation vinculada y en línea. |
-| `PLAY_ON_DESKTOP_V2` | No soportada | Tipo no implementado en esta versión. |
-| `ACHIEVEMENT_IN_GAME` | No soportada | Los logros los valida el servidor del juego. |
-| `ACHIEVEMENT_IN_ACTIVITY` | No soportada | Los logros los valida el servidor de la actividad. |
+| `WATCH_VIDEO` | Progreso REST | Envía el progreso del vídeo en tiempo real sin reproducirlo. |
+| `WATCH_VIDEO_ON_MOBILE` | Progreso REST | Igual que la anterior, sin usar el móvil. |
+| `PLAY_ON_DESKTOP` | Directo / local / auto | Heartbeat directo con `application_id` o proceso simulado local; sin instalar el juego. |
+| `PLAY_ON_DESKTOP_V2` | Directo / local / auto | Igual que `PLAY_ON_DESKTOP`, usando la aplicación propia de la tarea. |
+| `STREAM_ON_DESKTOP` | Directo / local / auto | Heartbeat directo con clave `call:`/`guild:` o simulación local con Go Live real y espectador. Discord puede exigir la transmisión real. |
+| `PLAY_ACTIVITY` | Heartbeat directo | Envía heartbeats con clave de voz/DM y aplicación de la misión, sin abrir el juego. |
+| `PLAY_ON_XBOX` | Directo / consola / auto | Intenta heartbeat directo y seguimiento de consola. Sin cuenta de consola vinculada y en línea, Discord puede rechazarlo. |
+| `PLAY_ON_PLAYSTATION` | Directo / consola / auto | Igual que Xbox, con cuenta de PlayStation vinculada y en línea. |
+| `ACHIEVEMENT_IN_ACTIVITY` | Heartbeat / Discord Says / auto | Heartbeat directo y, con bypass OAuth explícito, progreso en `discordsays.com`. Revoca solo las concesiones OAuth nuevas. |
+| `ACHIEVEMENT_IN_GAME` | Heartbeat directo | Se intenta, pero Discord valida el logro obtenido realmente dentro del juego vinculado; no existe backend de actividad que simular. |
+| Tipos desconocidos | Heartbeat directo | Se intentan con la aplicación de la misión; Discord puede rechazarlos si exige otra validación. |
 
-Las misiones con operador `AND` requieren completar todas sus tareas; si alguna no es compatible, Cordy lo indica y bloquea la ejecución. Las misiones con operador `OR` se completan con cualquier tarea compatible.
+El bypass OAuth de logros habla con el backend de la actividad desde el proceso principal de Electron (`native.ts`) para evitar bloqueos de CSP, valida todos los identificadores y no registra tokens, códigos ni tickets. En navegador puede fallar por CORS/CSP; se recomienda la app de escritorio con Vencord.
 
 ### Reclamar recompensas
 
 El botón **Reclamar recompensa** utiliza la acción nativa de Discord cuando está disponible para que puedas resolver una posible ventana CAPTCHA. Si no se encuentra esa acción, usa la API REST de Discord como alternativa. Las recompensas de tipo código pueden abrir el flujo nativo correspondiente.
+
+## Módulo Dispositivo
+
+Añade junto a cada mensaje un indicador de la plataforma que su autor está usando **en ese momento** según la presencia de Discord: ordenador, navegador web, móvil, consola/juego integrado o VR. Se puede mostrar solo el icono, solo el texto o ambos.
+
+- El indicador usa `PresenceStore` (y `SessionsStore` para tu propia cuenta cuando está disponible). No guarda ni inventa un dispositivo histórico por mensaje: si el autor cambia de plataforma, el indicador cambia.
+- Añade un adorno de mensaje con identificador propio (`cordy-device-indicator`) y no parchea el cliente ni modifica el plugin oficial `PlatformIndicators`.
+- Si `PlatformIndicators` también está mostrando indicadores en mensajes, Cordy avisa de la posible duplicación y permite desactivar su propio módulo con un clic.
+
+## Compatibilidad y menos conflictos
+
+Cordy no pisa ni desactiva otros plugins. Cada módulo se puede activar o desactivar desde Ajustes → Vencord → Plugins → Cordy o desde su propia pestaña en el panel de Cordy. El panel muestra una sección de **Compatibilidad con otros plugins** con los solapamientos activos:
+
+- **Misiones** avisa si detecta plugins de misiones no oficiales activos (`OrionQuests`, `Questify`, `KornolQuest`, `DiscordQuestCompleter`, `BypassQuests`, `DiscordQuests`, `QuestCompleter`), porque podrían duplicar heartbeats o competir por las mismas misiones.
+- **Dispositivo** avisa si `PlatformIndicators` está activo y puede duplicar los iconos en mensajes.
+- Los avisos indican el módulo y el plugin implicados, ofrecen una recomendación y permiten **Desactivar módulo** o **Aplicar configuración de menos conflictos** (desactiva los módulos de Cordy con conflictos importantes).
+
+Si quieres el modo más conservador, desactiva los módulos que no uses y no tengas a la vez dos herramientas que ejecuten misiones.
 
 ## Instalación
 
@@ -63,7 +94,7 @@ cd Cordy
 ./scripts/instalar.sh /ruta/a/tu/Vencord
 ```
 
-El script copia los archivos del plugin en `Vencord/src/userplugins/cordy`. No uses un symlink directo a este repositorio: el empaquetador de Vencord puede resolver los alias `@components/*`, `@webpack/*`, etc. fuera de `src/` y fallar al compilar.
+El script copia los archivos del plugin en `Vencord/src/userplugins/cordy`, incluido `native.ts`. No uses un symlink directo a este repositorio: el empaquetador de Vencord puede resolver los alias `@components/*`, `@webpack/*`, etc. fuera de `src/` y fallar al compilar.
 
 Después compila e inyecta Vencord:
 
@@ -80,6 +111,7 @@ pnpm inject
 Copia en `Vencord/src/userplugins/cordy/` los siguientes elementos desde la raíz de Cordy:
 
 - `index.tsx`
+- `native.ts`
 - `settings.ts`
 - `components/`
 - `modules/`
@@ -101,23 +133,39 @@ Si la lista indica que no se pudo leer la tienda de misiones, abre la página de
 
 Los ajustes están en Ajustes → Vencord → Plugins → Cordy. Los valores por defecto son conservadores.
 
-| Ajuste | Por defecto | Rango | Descripción |
+| Ajuste | Por defecto | Rango / opciones | Descripción |
 | --- | --- | --- | --- |
-| Intervalo de heartbeat (s) | 20 | 10–60 | Segundos entre heartbeats de misiones de actividad. Discord suma como máximo 2 minutos por heartbeat. |
+| Activar módulo Misiones | Activado | — | Activa o desactiva el módulo de Quests y detiene cualquier trabajo en curso al desactivarlo. |
+| Activar indicador de dispositivo en mensajes | Activado | — | Muestra la plataforma actual del autor junto a cada mensaje. |
+| Estilo del indicador de dispositivo | Solo icono | Icono / texto / ambos | Formato visual del indicador de plataforma. |
+| Intervalo de heartbeat (s) | 20 | 10–60 | Segundos entre heartbeats directos de actividad. Discord suma como máximo 2 minutos por heartbeat. |
+| Intervalo de heartbeat directo de escritorio (s) | 55 | 20–120 | Segundos entre heartbeats directos de juego, transmisión, consola y logros. |
 | Intervalo de progreso de vídeo (s) | 10 | 5–60 | Cada cuántos segundos se envía el progreso de las misiones de vídeo. |
-| Añadir aleatoriedad (jitter) | Activado | — | Aplica ±20 % aleatorio a las esperas entre peticiones para que el patrón sea menos regular. |
+| Añadir aleatoriedad (jitter) | Activado | — | Aplica ±20 % aleatorio a las esperas entre peticiones. |
 | Pausa tras inscribirse (s) | 3 | 0–30 | Espera después de inscribirse antes de empezar a enviar progreso. |
-| Mostrar misiones no compatibles | Activado | — | Muestra también misiones con tareas no compatibles (logros, tipos desconocidos, etc.). |
+| Intentar tareas de escritorio en cualquier plataforma | Activado | — | Permite intentar juego, transmisión, consola y logros en navegador, móvil o clientes alternativos mediante heartbeat directo. |
+| Estrategia para jugar en PC | Automático | Automático / directo / local | Cómo completar `PLAY_ON_DESKTOP` y `PLAY_ON_DESKTOP_V2`. |
+| Estrategia para transmitir en PC | Automático | Automático / directo / local | Cómo completar `STREAM_ON_DESKTOP`. |
+| Estrategia para consolas | Automático | Automático / directo / consola | Cómo intentar `PLAY_ON_XBOX` y `PLAY_ON_PLAYSTATION`. |
+| Permitir bypass de logros por OAuth (riesgo alto) | Desactivado | — | Habilita el flujo OAuth/Discord Says para `ACHIEVEMENT_IN_ACTIVITY`. Es la opción de mayor riesgo. |
+| Estrategia para logros | Automático | Automático / heartbeat / OAuth | Cómo completar `ACHIEVEMENT_IN_ACTIVITY`; el OAuth solo se usa si el bypass está permitido. |
+| Cola de sesión tras completar (min) | 2 | 0–30 | Mantiene el proceso simulado entre el 40 % y el 100 % de este máximo tras completar una misión de juego. |
+| Prioridad de tipos de tarea | Lista por defecto | Lista separada por comas | Orden en que se eligen las tareas cuando una misión ofrece varias. |
+| Mostrar misiones sin tareas ejecutables | Activado | — | Muestra también misiones que no tienen tareas que Cordy pueda intentar. |
 
-## Limitaciones conocidas
+## Limitaciones reales
 
-- Las misiones de consola (`PLAY_ON_XBOX`, `PLAY_ON_PLAYSTATION`) dependen de que Discord acepte iniciar el seguimiento; sin una cuenta de consola vinculada y en línea jugando al juego no se completan. Cordy no puede falsear ese estado.
-- Las misiones de transmisión (`STREAM_ON_DESKTOP`) requieren un espectador real en el canal de voz.
-- Los logros (`ACHIEVEMENT_*`) y `PLAY_ON_DESKTOP_V2` no están soportados.
+- El heartbeat directo intenta funcionar en cualquier plataforma y juego, pero **Discord decide si lo acepta**: algunos clientes alternativos reciben rechazos `40001`, y el servidor puede exigir una sesión real.
+- `ACHIEVEMENT_IN_GAME` no se puede falsear de forma fiable: Discord valida que el logro se haya obtenido dentro del juego vinculado. Cordy lo intenta por heartbeat directo y explica el rechazo.
+- `ACHIEVEMENT_IN_ACTIVITY` con bypass OAuth implica autorizar temporalmente la aplicación y hablar con su backend; es la parte más arriesgada para la cuenta y requiere confirmar que el backend de la actividad siga disponible.
+- `PLAY_ON_XBOX` y `PLAY_ON_PLAYSTATION` pueden requerir una cuenta de consola vinculada y en línea; sin ella, el seguimiento de consola devuelve el error real de Discord.
+- `STREAM_ON_DESKTOP` puede requerir una transmisión Go Live real con al menos un espectador; la clave de transmisión usada por heartbeat directo se construye con un DM o canal de voz disponible.
 - La disponibilidad de recompensas, tipos de tarea y eventos internos de Discord cambia con el tiempo; si Discord modifica su API o el cliente, alguna función puede dejar de estar disponible.
 - El reclamo de recompensa puede requerir resolver un CAPTCHA en la ventana nativa de Discord.
-- El módulo depende de que Discord haya cargado `QuestStore`; hasta entonces la lista no estará disponible.
-- El plugin está pensado para la app de escritorio de Discord con Vencord; no se ha probado en navegador ni en otros clientes.
+- El módulo Misiones depende de que Discord haya cargado `QuestStore`; hasta entonces la lista no estará disponible.
+- El indicador de dispositivo muestra la presencia actual, no el dispositivo desde el que se envió cada mensaje históricamente.
+- El bypass por Discord Says requiere la app de escritorio con Vencord para usar `native.ts`; en navegador puede ser bloqueado por CORS/CSP.
+- El plugin está pensado para la app de escritorio de Discord con Vencord; las estrategias de heartbeat directo se pueden intentar en otros clientes, pero no se han probado end-to-end en todos ellos.
 
 ## Arquitectura y cómo añadir otro add-on
 
@@ -128,6 +176,9 @@ export interface CordyModule {
     id: string;
     name: string;
     description: string;
+    settingKey?: string;
+    isEnabled?: () => boolean;
+    conflicts?: ModuleConflict[];
     start?(): void;
     stop?(): void;
     render(): ReactNode;
@@ -137,35 +188,43 @@ export interface CordyModule {
 Pasos para añadir una nueva add-on:
 
 1. Crea una carpeta dentro de `modules/`, por ejemplo `modules/mi-addon/`.
-2. Implementa un objeto que cumpla `CordyModule` y exporta su componente de interfaz.
-3. Registra el módulo en el array `modules` de `modules/index.ts`.
-4. Si el módulo usa eventos de Flux o tareas en segundo plano, límpialo todo en `stop()` y en sus propias paradas manuales.
-5. Añade sus ajustes en `settings.ts` o en un archivo de ajustes propio y documenta los nuevos campos en este README.
+2. Implementa un objeto que cumpla `CordyModule`, con `isEnabled` conectado a un ajuste booleano si quieres que se pueda activar o desactivar por separado.
+3. Declara en `conflicts` los plugins de Vencord con los que pueda solaparse, con severidad, explicación y recomendación.
+4. Registra el módulo en el array `modules` de `modules/index.ts`.
+5. Si el módulo usa eventos de Flux, adornos o tareas en segundo plano, límpialo todo en `stop()` y en sus propias paradas manuales.
+6. Añade sus ajustes en `settings.ts` (con `onChange: () => notifyModuleSettingsChange()` si controla la activación del módulo) y documenta los nuevos campos en este README.
 
-El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado. El módulo **Misiones** demuestra el patrón completo: lectura de la tienda del cliente, planificación de tareas, runtime con cancelación y limpieza, y panel React.
+El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia.
 
 ### Estructura del proyecto
 
 ```text
 Cordy/
 ├── index.tsx                     # Definición del plugin Vencord y eventos Flux
+├── native.ts                     # Proceso principal: peticiones a discordsays.com sin CSP
 ├── settings.ts                   # Ajustes del plugin
 ├── components/
-│   └── CordyPanel.tsx            # Panel con pestañas por módulo
+│   └── CordyPanel.tsx            # Panel con pestañas y avisos de compatibilidad
 ├── modules/
-│   ├── types.ts                  # Contrato CordyModule
-│   ├── index.ts                  # Registro de módulos
-│   └── quests/
-│       ├── index.tsx             # Módulo Misiones
-│       ├── types.ts              # Tipos de Quests de Discord
-│       ├── quests.ts             # Lectura de QuestStore y utilidades
-│       ├── tasks.ts              # Planificador de tareas
-│       ├── api.ts                # Peticiones REST y reclamo nativo
-│       ├── runtime.ts            # Ejecución manual, progreso y limpieza
+│   ├── types.ts                  # Contrato CordyModule y conflictos
+│   ├── index.ts                  # Registro, activación y detección de conflictos
+│   ├── settingsHooks.ts          # Notificación de cambios de activación
+│   ├── quests/
+│   │   ├── index.tsx             # Módulo Misiones y sus conflictos
+│   │   ├── types.ts              # Tipos de Quests de Discord
+│   │   ├── quests.ts             # Lectura de QuestStore y utilidades
+│   │   ├── tasks.ts              # Planificador y notas de tareas
+│   │   ├── api.ts                # Peticiones REST, heartbeats y reclamo nativo
+│   │   ├── achievement.ts        # Flujo OAuth/Discord Says con limpieza
+│   │   ├── runtime.ts            # Ejecución, estrategias, simulación y limpieza
+│   │   └── components/
+│   │       └── QuestsPanel.tsx   # Interfaz del módulo Misiones
+│   └── deviceIndicator/
+│       ├── index.tsx             # Módulo Dispositivo y sus conflictos
 │       └── components/
-│           └── QuestsPanel.tsx   # Interfaz del módulo Misiones
+│           └── DeviceIndicator.tsx # Adorno de mensaje con la plataforma actual
 ├── scripts/
-│   └── instalar.sh               # Copia el plugin a Vencord
+│   └── instalar.sh               # Copia el plugin (incluido native.ts) a Vencord
 ├── CHANGELOG.md
 ├── LICENSE
 └── README.md

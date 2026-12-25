@@ -8,6 +8,7 @@ import { Logger } from "@utils/Logger";
 import { ApplicationStreamingStore, FluxDispatcher, RunningGameStore } from "@webpack/common";
 
 import { settings } from "../../settings";
+import { completeAchievementInActivity } from "./achievement";
 import {
     claimQuestReward,
     enrollQuest,
@@ -16,10 +17,12 @@ import {
     formatError,
     getResponseBody,
     isTerminalQuestError,
-    sendHeartbeat,
+    resolveStreamKey,
+    sendQuestHeartbeat,
     sendVideoProgress,
     startConsoleQuest,
-    stopConsoleQuest
+    stopConsoleQuest,
+    type HeartbeatResult
 } from "./api";
 import {
     asTimestamp,
@@ -39,7 +42,7 @@ import {
     isStatusCompleted,
     resetQuestStoreCache
 } from "./quests";
-import { buildQuestPlan, type TaskInfo } from "./tasks";
+import { buildQuestPlan, type QuestPlanOverrides, type TaskInfo } from "./tasks";
 import type { Quest } from "./types";
 
 const logger = new Logger("Cordy.Quests");
@@ -72,12 +75,24 @@ interface QuestJob {
     cleanups: Cleanup[];
     cleaned: boolean;
     stopReason: StopReason | null;
+    completedTasks: Set<string>;
 }
 
 class CancelledError extends Error {
     constructor() {
         super("Operación cancelada");
         this.name = "CancelledError";
+    }
+}
+
+class HeartbeatFailure extends Error {
+    constructor(
+        message: string,
+        readonly terminal: boolean,
+        readonly cause?: unknown
+    ) {
+        super(message);
+        this.name = "HeartbeatFailure";
     }
 }
 
@@ -142,8 +157,21 @@ function clampSetting(value: unknown, fallback: number, min: number, max: number
     return Math.min(max, Math.max(min, numeric));
 }
 
+function getMode(settingName: "playMode" | "streamMode" | "consoleMode" | "achievementMode", fallback: string): string {
+    const raw = (settings.store as Record<string, unknown>)[settingName];
+    return typeof raw === "string" ? raw : fallback;
+}
+
 function actionDelayMs(): number {
     return clampSetting(Number(settings.store.actionDelay), 3, 0, 30) * 1000;
+}
+
+function heartbeatIntervalMs(): number {
+    return clampSetting(Number(settings.store.heartbeatInterval), 20, 10, 60) * 1000;
+}
+
+function desktopHeartbeatIntervalMs(): number {
+    return clampSetting(Number(settings.store.desktopHeartbeatInterval), 55, 20, 120) * 1000;
 }
 
 function jitterDelay(ms: number): number {
@@ -219,6 +247,12 @@ function getTaskTimeoutMs(task: TaskInfo): number {
 
 function getQuestProgressFor(quest: Quest, taskName: string): number {
     return getTaskProgress(quest, taskName);
+}
+
+function getPlanOverrides(job: QuestJob): QuestPlanOverrides {
+    return {
+        completed: taskName => job.completedTasks.has(taskName)
+    };
 }
 
 function getResponseProgress(response: unknown, quest: Quest, taskName: string): number | null {
@@ -312,56 +346,221 @@ async function completeVideoQuest(job: QuestJob, quest: Quest, task: TaskInfo): 
     throw new Error("Se agotó el tiempo de espera mientras se completaba la misión de vídeo.");
 }
 
-async function completePlayQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
-    const appId = getApplicationId(quest, task.name);
-    if (!appId) throw new Error("La misión no indica qué aplicación hay que simular.");
+interface DirectHeartbeatOptions {
+    label: string;
+    applicationId?: string | null;
+    streamKey?: string | null;
+    sendTerminal?: boolean;
+    maxStalls?: number;
+    intervalMs?: number;
+}
 
+async function completeDirectHeartbeat(job: QuestJob, quest: Quest, task: TaskInfo, options: DirectHeartbeatOptions): Promise<void> {
+    const target = task.target;
+    const intervalMs = options.intervalMs ?? heartbeatIntervalMs();
+    const deadline = Date.now() + getTaskTimeoutMs(task);
+    const maxStalls = options.maxStalls ?? 4;
+    let progress = Math.max(task.progress, getQuestProgressFor(quest, task.name));
+    let failures = 0;
+    let stalls = 0;
+
+    setStatus(job, `Enviando heartbeats directos para ${options.label}...`, "running");
+
+    while (Date.now() < deadline) {
+        throwIfCancelled(job);
+
+        const before = getQuestById(quest.id);
+        if (!before) throw new Error("La misión ya no está disponible.");
+        if (isCompleted(before) || getQuestProgressFor(before, task.name) >= target) {
+            updateProgress(job, target, target);
+            return;
+        }
+        if (!isQuestActive(before)) throw new Error("La misión ha expirado o ya no está activa.");
+
+        let result: HeartbeatResult;
+        try {
+            result = await sendQuestHeartbeat(quest.id, {
+                applicationId: options.applicationId,
+                streamKey: options.streamKey,
+                terminal: false
+            });
+        } catch (error) {
+            if (error instanceof CancelledError || job.controller.signal.aborted) throw new CancelledError();
+            failures++;
+            const detail = formatError(error);
+            logger.warn(`Error en heartbeat directo de ${options.label} para "${job.questTitle}": ${detail}`);
+            if (isTerminalQuestError(error)) {
+                throw new HeartbeatFailure(`Discord rechazó el heartbeat directo de ${options.label}: ${detail}`, true, error);
+            }
+            if (failures >= 3) {
+                throw new HeartbeatFailure(`No se pudo enviar el heartbeat directo de ${options.label}: ${detail}`, true, error);
+            }
+            await sleep(jitterDelay(5000), job);
+            continue;
+        }
+
+        throwIfCancelled(job);
+        failures = 0;
+
+        const current = getQuestById(quest.id);
+        const responseProgress = getResponseProgress(result.raw, quest, task.name)
+            ?? (result.status ? getProgressFromStatus(result.status, task.name, getConfigVersion(quest)) : 0);
+        const storeProgress = current ? getQuestProgressFor(current, task.name) : 0;
+        const nextProgress = Math.max(progress, responseProgress, storeProgress);
+
+        if (nextProgress > progress + 0.0001) {
+            stalls = 0;
+        } else {
+            stalls++;
+        }
+        progress = nextProgress;
+        updateProgress(job, progress, target);
+
+        const completed = getResponseCompleted(result.raw)
+            || (current ? isCompleted(current) : false)
+            || progress >= target;
+
+        if (completed) {
+            if (options.sendTerminal) {
+                try {
+                    await sendQuestHeartbeat(quest.id, {
+                        applicationId: options.applicationId,
+                        streamKey: options.streamKey,
+                        terminal: true
+                    });
+                } catch (error) {
+                    logger.warn(`Falló el heartbeat final de "${job.questTitle}": ${formatError(error)}`);
+                }
+            }
+            updateProgress(job, target, target);
+            return;
+        }
+
+        if (stalls >= maxStalls) {
+            throw new HeartbeatFailure(
+                `Discord aceptó los heartbeats de ${options.label}, pero no acreditó progreso (${Math.floor(progress)}/${target}).`,
+                false
+            );
+        }
+
+        await sleep(jitterDelay(intervalMs), job);
+    }
+
+    throw new Error(`Se agotó el tiempo de espera mientras se completaba ${options.label} por heartbeat directo.`);
+}
+
+function buildFakeGame(appId: string, appName: string, application: Awaited<ReturnType<typeof fetchPublicApplication>>) {
+    const pid = Math.floor(Math.random() * 28000) + 2000;
+    const exeName = application?.executableName ?? `${(appName.replace(/[\\/:*?"<>|]/g, "").trim() || "DiscordQuest")}.exe`;
+    const relPath = application?.executableRelativePath ?? `${appName}/${exeName}`;
+    const start = Date.now();
+    return {
+        cmdLine: `C:\\Program Files\\${relPath.replace(/\//g, "\\")}`,
+        exeName,
+        exePath: `c:/program files/${relPath.toLowerCase()}`,
+        hidden: false,
+        isLauncher: false,
+        id: appId,
+        name: application?.name ?? appName,
+        icon: application?.icon ?? null,
+        pid,
+        pidPath: [pid],
+        processName: application?.name ?? appName,
+        start,
+        executables: [{ os: "win32", name: exeName, is_launcher: false }],
+        windowHandle: 0,
+        fullscreenType: 0,
+        overlay: true,
+        sandboxed: false
+    };
+}
+
+async function holdPlaySessionTail(job: QuestJob, appName: string): Promise<void> {
+    const maxMinutes = clampSetting(Number(settings.store.playSessionTail), 2, 0, 30);
+    if (maxMinutes <= 0) return;
+
+    const maxMs = Math.round(maxMinutes * 60 * 1000);
+    const tailMs = Math.round(maxMs * (0.4 + Math.random() * 0.6));
+    setStatus(job, `Misión completada. Manteniendo la sesión de "${appName}" ${Math.max(1, Math.round(tailMs / 60000))} min...`, "completed");
+    await sleep(tailMs, job);
+}
+
+async function completeSpoofedGame(job: QuestJob, quest: Quest, task: TaskInfo, appId: string, appName: string): Promise<void> {
     const application = await fetchPublicApplication(appId);
     throwIfCancelled(job);
 
-    const appName = application?.name ?? getApplicationName(quest);
-    const exeName = application?.executableName ?? `${(appName.replace(/[\\/:*?"<>|]/g, "").trim() || "DiscordQuest")}.exe`;
     const store = RunningGameStore as any;
-
     if (typeof store?.getRunningGames !== "function" || typeof store?.getGameForPID !== "function") {
-        throw new Error("Discord no expone RunningGameStore; no se puede simular el juego en esta versión.");
+        throw new Error("Discord no expone RunningGameStore; la simulación local de juego no está disponible en esta versión o plataforma. Usa la estrategia de heartbeat directo.");
     }
 
-    const realGetRunningGames = store.getRunningGames;
-    const realGetGameForPID = store.getGameForPID;
-    const rawGames = realGetRunningGames.call(store);
-    const realGames: any[] = Array.isArray(rawGames) ? rawGames : [];
-    const alreadyRunning = realGames.some(game => isRecord(game) && game.id === appId);
+    const fakeGame = buildFakeGame(appId, appName, application);
+    const patched: Record<string, (...args: any[]) => any> = {};
+    const real: Record<string, (...args: any[]) => any> = {};
+    const methodNames = [
+        "getRunningGames",
+        "getGameForPID",
+        "getVisibleGame",
+        "getVisibleRunningGames",
+        "getCandidateGames",
+        "getRunningDiscordApplicationIds"
+    ];
+    for (const name of methodNames) {
+        if (typeof store[name] === "function") {
+            real[name] = store[name];
+        }
+    }
+
+    const realGames = real.getRunningGames.call(store);
+    const alreadyRunning = Array.isArray(realGames) && realGames.some(game => isRecord(game) && String(game.id) === appId);
 
     if (!alreadyRunning) {
-        const pid = Math.floor(Math.random() * 28000) + 2000;
-        const fakeGame = {
-            cmdLine: `C:\\Program Files\\${appName}\\${exeName}`,
-            exeName,
-            exePath: `c:/program files/${appName.toLowerCase()}/${exeName.toLowerCase()}`,
-            hidden: false,
-            isLauncher: false,
-            id: appId,
-            name: appName,
-            pid,
-            pidPath: [pid],
-            processName: appName,
-            start: Date.now()
+        patched.getRunningGames = () => {
+            const current = real.getRunningGames.call(store);
+            const list = Array.isArray(current) ? current.filter(game => !isRecord(game) || String(game.id) !== appId) : [];
+            return [...list, fakeGame];
         };
-        const fakeGames = [...realGames.filter(game => !isRecord(game) || game.id !== appId), fakeGame];
-        const getRunningGames = () => fakeGames;
-        const getGameForPID = (requestedPid: number) => requestedPid === pid
+        patched.getGameForPID = (requestedPid: number) => requestedPid === fakeGame.pid
             ? fakeGame
-            : realGetGameForPID.call(store, requestedPid);
+            : real.getGameForPID.call(store, requestedPid);
+        if (real.getVisibleGame) {
+            patched.getVisibleGame = () => fakeGame;
+        }
+        if (real.getVisibleRunningGames) {
+            patched.getVisibleRunningGames = () => {
+                const list = real.getVisibleRunningGames.call(store);
+                return [...(Array.isArray(list) ? list.filter(game => !isRecord(game) || String(game.id) !== appId) : []), fakeGame];
+            };
+        }
+        if (real.getCandidateGames) {
+            patched.getCandidateGames = () => {
+                const list = real.getCandidateGames.call(store);
+                return [...(Array.isArray(list) ? list.filter(game => !isRecord(game) || String(game.id) !== appId) : []), fakeGame];
+            };
+        }
+        if (real.getRunningDiscordApplicationIds) {
+            patched.getRunningDiscordApplicationIds = () => {
+                const ids = real.getRunningDiscordApplicationIds.call(store);
+                if (ids instanceof Set) {
+                    const next = new Set(ids);
+                    next.add(appId);
+                    return next;
+                }
+                const list = Array.isArray(ids) ? ids.filter(id => String(id) !== appId) : [];
+                return [...list, appId];
+            };
+        }
 
-        store.getRunningGames = getRunningGames;
-        store.getGameForPID = getGameForPID;
+        for (const [name, fn] of Object.entries(patched)) {
+            store[name] = fn;
+        }
 
         job.cleanups.push(() => {
-            if (store.getRunningGames === getRunningGames) store.getRunningGames = realGetRunningGames;
-            if (store.getGameForPID === getGameForPID) store.getGameForPID = realGetGameForPID;
+            for (const [name, fn] of Object.entries(patched)) {
+                if (store[name] === fn) store[name] = real[name];
+            }
             try {
-                const restored = realGetRunningGames.call(store);
+                const restored = real.getRunningGames.call(store);
                 FluxDispatcher.dispatch({
                     type: "RUNNING_GAMES_CHANGE",
                     removed: [fakeGame],
@@ -371,17 +570,42 @@ async function completePlayQuest(job: QuestJob, quest: Quest, task: TaskInfo): P
             } catch (error) {
                 logger.warn(`No se pudo restaurar RunningGameStore: ${formatError(error)}`);
             }
+            try {
+                FluxDispatcher.dispatch({
+                    type: "LOCAL_ACTIVITY_UPDATE",
+                    socketId: null,
+                    pid: 9999,
+                    activity: null
+                });
+            } catch { }
         });
 
         FluxDispatcher.dispatch({
             type: "RUNNING_GAMES_CHANGE",
             removed: [],
             added: [fakeGame],
-            games: fakeGames
+            games: patched.getRunningGames()
         });
+        try {
+            FluxDispatcher.dispatch({
+                type: "LOCAL_ACTIVITY_UPDATE",
+                socketId: null,
+                pid: fakeGame.pid,
+                activity: {
+                    application_id: appId,
+                    name: fakeGame.name,
+                    type: 0,
+                    details: null,
+                    state: null,
+                    timestamps: { start: fakeGame.start },
+                    icon: fakeGame.icon,
+                    assets: null
+                }
+            });
+        } catch { }
     }
 
-    setStatus(job, `Simulando "${appName}" en segundo plano...`, "running");
+    setStatus(job, `Simulando "${fakeGame.name}" en segundo plano...`, "running");
     let progress = task.progress;
     let lastProgressAt = Date.now();
     let warnedWaiting = false;
@@ -394,6 +618,7 @@ async function completePlayQuest(job: QuestJob, quest: Quest, task: TaskInfo): P
         if (!current) throw new Error("La misión ya no está disponible.");
         if (isCompleted(current)) {
             updateProgress(job, task.target, task.target);
+            await holdPlaySessionTail(job, fakeGame.name);
             return;
         }
         if (!isQuestActive(current)) throw new Error("La misión ha expirado o ya no está activa.");
@@ -406,11 +631,14 @@ async function completePlayQuest(job: QuestJob, quest: Quest, task: TaskInfo): P
             updateProgress(job, progress, task.target);
         }
 
-        if (progress >= task.target) return;
+        if (progress >= task.target) {
+            await holdPlaySessionTail(job, fakeGame.name);
+            return;
+        }
 
         if (!warnedWaiting && Date.now() - lastProgressAt > 75_000) {
             warnedWaiting = true;
-            setStatus(job, `Esperando el heartbeat de Discord para "${appName}"...`, "running");
+            setStatus(job, `Esperando el heartbeat de Discord para "${fakeGame.name}"...`, "running");
         }
 
         await sleep(3000, job);
@@ -419,13 +647,10 @@ async function completePlayQuest(job: QuestJob, quest: Quest, task: TaskInfo): P
     throw new Error("Se agotó el tiempo de espera mientras se simulaba el juego en segundo plano.");
 }
 
-async function completeStreamQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
-    const appId = getApplicationId(quest, task.name);
-    if (!appId) throw new Error("La misión no indica qué aplicación hay que transmitir.");
-
+async function completeSpoofedStream(job: QuestJob, quest: Quest, task: TaskInfo, appId: string, appName: string): Promise<void> {
     const store = ApplicationStreamingStore as any;
     if (typeof store?.getStreamerActiveStreamMetadata !== "function") {
-        throw new Error("Discord no expone ApplicationStreamingStore; no se puede simular la transmisión.");
+        throw new Error("Discord no expone ApplicationStreamingStore; la simulación local de transmisión no está disponible en esta plataforma. Usa la estrategia de heartbeat directo.");
     }
 
     const realGetMetadata = store.getStreamerActiveStreamMetadata;
@@ -439,7 +664,6 @@ async function completeStreamQuest(job: QuestJob, quest: Quest, task: TaskInfo):
         }
     });
 
-    const appName = getApplicationName(quest);
     setStatus(
         job,
         `Simulando transmisión de "${appName}". Inicia una transmisión en un canal de voz con al menos un espectador.`,
@@ -474,77 +698,88 @@ async function completeStreamQuest(job: QuestJob, quest: Quest, task: TaskInfo):
     throw new Error("Se agotó el tiempo de espera mientras se simulaba la transmisión.");
 }
 
-async function completeActivityQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
-    const title = getQuestTitle(quest);
-    const streamKey = `call:${quest.id}:1`;
-    const intervalSec = clampSetting(Number(settings.store.heartbeatInterval), 20, 10, 60);
-    const deadline = Date.now() + getTaskTimeoutMs(task);
-    let failures = 0;
+async function completePlayQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const appId = task.applicationId ?? getApplicationId(quest, task.name);
+    if (!appId) throw new Error("La misión no indica qué aplicación hay que usar para la tarea de juego.");
 
-    setStatus(job, `Enviando heartbeats de actividad para "${title}"...`, "running");
+    const appName = getApplicationName(quest);
+    const mode = getMode("playMode", "auto");
 
-    while (Date.now() < deadline) {
-        throwIfCancelled(job);
-
-        const before = getQuestById(quest.id);
-        if (!before) throw new Error("La misión ya no está disponible.");
-        if (!isQuestActive(before)) throw new Error("La misión ha expirado o ya no está activa.");
-
-        let response: unknown;
+    if (mode === "direct" || mode === "auto") {
         try {
-            response = await sendHeartbeat(quest.id, { stream_key: streamKey, terminal: false });
+            await completeDirectHeartbeat(job, quest, task, {
+                label: `el juego "${appName}"`,
+                applicationId: appId,
+                maxStalls: 4,
+                intervalMs: desktopHeartbeatIntervalMs()
+            });
+            return;
         } catch (error) {
             if (error instanceof CancelledError || job.controller.signal.aborted) throw new CancelledError();
-
-            failures++;
-            logger.warn(`Error en heartbeat de actividad para "${title}": ${formatError(error)}`);
-            if (isTerminalQuestError(error)) {
-                throw new Error(`Discord rechazó los heartbeats de actividad: ${formatError(error)}`);
-            }
-            if (failures >= 3) {
-                throw new Error(`No se pudieron enviar los heartbeats de actividad: ${formatError(error)}`);
-            }
-            await sleep(jitterDelay(5000), job);
-            continue;
+            if (mode === "direct") throw error;
+            logger.warn(`Heartbeat directo falló para "${getQuestTitle(quest)}"; se intenta simulación local: ${formatError(error)}`);
         }
-
-        throwIfCancelled(job);
-        failures = 0;
-
-        const current = getQuestById(quest.id);
-        const responseProgress = getResponseProgress(response, quest, task.name);
-        const storeProgress = current ? getQuestProgressFor(current, task.name) : 0;
-        const progress = Math.max(task.progress, responseProgress ?? 0, storeProgress);
-        updateProgress(job, progress, task.target);
-
-        if (getResponseCompleted(response) || (current && isCompleted(current)) || progress >= task.target) {
-            try {
-                await sendHeartbeat(quest.id, { stream_key: streamKey, terminal: true });
-            } catch (error) {
-                logger.warn(`Falló el heartbeat final de "${title}": ${formatError(error)}`);
-            }
-            updateProgress(job, task.target, task.target);
-            return;
-        }
-
-        await sleep(jitterDelay(intervalSec * 1000), job);
     }
 
-    throw new Error("Se agotó el tiempo de espera mientras se completaba la misión de actividad.");
+    if (!IS_DISCORD_DESKTOP) {
+        throw new Error("La simulación local del juego requiere la app de escritorio de Discord. Activa la estrategia de heartbeat directo para intentarlo en esta plataforma.");
+    }
+
+    await completeSpoofedGame(job, quest, task, appId, appName);
 }
 
-async function completeConsoleQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
-    const title = getQuestTitle(quest);
-    setStatus(job, `Iniciando seguimiento de consola para "${title}"...`, "running");
+async function completeStreamQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const appId = task.applicationId ?? getApplicationId(quest, task.name);
+    if (!appId) throw new Error("La misión no indica qué aplicación hay que transmitir.");
 
-    let response: unknown;
-    try {
-        response = await startConsoleQuest(quest.id);
-    } catch (error) {
-        throw new Error(`Discord rechazó el inicio del seguimiento de consola: ${formatError(error)}`);
+    const appName = getApplicationName(quest);
+    const mode = getMode("streamMode", "auto");
+
+    if (mode === "direct" || mode === "auto") {
+        const streamKey = await resolveStreamKey();
+        throwIfCancelled(job);
+        if (streamKey) {
+            try {
+                await completeDirectHeartbeat(job, quest, task, {
+                    label: `la transmisión de "${appName}"`,
+                    applicationId: appId,
+                    streamKey,
+                    maxStalls: 4,
+                    intervalMs: desktopHeartbeatIntervalMs()
+                });
+                return;
+            } catch (error) {
+                if (error instanceof CancelledError || job.controller.signal.aborted) throw new CancelledError();
+                if (mode === "direct") throw error;
+                logger.warn(`Heartbeat directo de transmisión falló para "${getQuestTitle(quest)}"; se intenta simulación local: ${formatError(error)}`);
+            }
+        } else if (mode === "direct") {
+            throw new Error("No se encontró un canal de voz o mensaje directo para construir la clave de transmisión. Abre un mensaje directo o únete a un canal de voz e inténtalo de nuevo.");
+        }
     }
+
+    if (!IS_DISCORD_DESKTOP) {
+        throw new Error("La simulación local de transmisión requiere la app de escritorio de Discord. Usa la estrategia de heartbeat directo en esta plataforma.");
+    }
+
+    await completeSpoofedStream(job, quest, task, appId, appName);
+}
+
+async function completeActivityQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const appId = getApplicationId(quest, task.name);
+    const streamKey = await resolveStreamKey();
     throwIfCancelled(job);
 
+    await completeDirectHeartbeat(job, quest, task, {
+        label: `la actividad "${getQuestTitle(quest)}"`,
+        applicationId: appId,
+        streamKey,
+        sendTerminal: true,
+        maxStalls: 4
+    });
+}
+
+function getConsoleErrorHints(response: unknown): string[] {
     const body = getResponseBody(response) ?? {};
     const hints: string[] = [];
     if (Array.isArray(body.error_hints)) {
@@ -559,6 +794,23 @@ async function completeConsoleQuest(job: QuestJob, quest: Quest, task: TaskInfo)
             }
         }
     }
+    return hints;
+}
+
+async function completeConsoleTracking(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const title = getQuestTitle(quest);
+    setStatus(job, `Iniciando seguimiento de consola para "${title}"...`, "running");
+
+    let response: unknown;
+    try {
+        response = await startConsoleQuest(quest.id);
+    } catch (error) {
+        throw new Error(`Discord rechazó el inicio del seguimiento de consola: ${formatError(error)}`);
+    }
+    throwIfCancelled(job);
+
+    const body = getResponseBody(response) ?? {};
+    const hints = getConsoleErrorHints(response);
 
     if (hints.length > 0 || body.started === false) {
         const detail = hints.length > 0
@@ -621,12 +873,116 @@ async function completeConsoleQuest(job: QuestJob, quest: Quest, task: TaskInfo)
     throw new Error("Se agotó el tiempo de espera del seguimiento de consola.");
 }
 
+async function completeConsoleQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const appId = getApplicationId(quest, task.name);
+    const label = task.name === "PLAY_ON_XBOX" ? "Xbox" : "PlayStation";
+    const mode = getMode("consoleMode", "auto");
+
+    if (mode === "direct" || mode === "auto") {
+        try {
+            await completeDirectHeartbeat(job, quest, task, {
+                label: `la consola (${label})`,
+                applicationId: appId,
+                maxStalls: 4,
+                intervalMs: desktopHeartbeatIntervalMs()
+            });
+            return;
+        } catch (error) {
+            if (error instanceof CancelledError || job.controller.signal.aborted) throw new CancelledError();
+            if (mode === "direct") throw error;
+            try {
+                await completeConsoleTracking(job, quest, task);
+                return;
+            } catch (trackingError) {
+                throw new Error(
+                    `El heartbeat directo falló (${error instanceof Error ? error.message : formatError(error)}). `
+                    + `Además, el seguimiento de consola falló: ${trackingError instanceof Error ? trackingError.message : formatError(trackingError)}`
+                );
+            }
+        }
+    }
+
+    await completeConsoleTracking(job, quest, task);
+}
+
+async function completeAchievementActivityQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const appId = task.applicationId ?? getApplicationId(quest, task.name);
+    if (!appId) throw new Error("La misión no indica la aplicación necesaria para el logro.");
+
+    const mode = getMode("achievementMode", "auto");
+    let heartbeatError: unknown = null;
+
+    if (mode === "auto" || mode === "heartbeat") {
+        const streamKey = await resolveStreamKey();
+        throwIfCancelled(job);
+        try {
+            await completeDirectHeartbeat(job, quest, task, {
+                label: "el logro de actividad",
+                applicationId: appId,
+                streamKey,
+                sendTerminal: true,
+                maxStalls: 3,
+                intervalMs: desktopHeartbeatIntervalMs()
+            });
+            return;
+        } catch (error) {
+            if (error instanceof CancelledError || job.controller.signal.aborted) throw new CancelledError();
+            heartbeatError = error;
+            if (mode === "heartbeat") throw error;
+            logger.warn(`Heartbeat del logro rechazado o sin progreso para "${getQuestTitle(quest)}": ${formatError(error)}`);
+        }
+    }
+
+    if (!settings.store.achievementBypass) {
+        const prefix = heartbeatError ? `${formatError(heartbeatError)} ` : "";
+        throw new Error(`${prefix}El bypass de logros por OAuth está desactivado. Actívalo en los ajustes de Cordy si aceptas el riesgo para tu cuenta.`);
+    }
+
+    await completeAchievementInActivity(quest, task);
+    job.completedTasks.add(task.name);
+    updateProgress(job, task.target, task.target);
+}
+
+async function completeAchievementInGameQuest(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const appId = task.applicationId ?? getApplicationId(quest, task.name);
+    if (!appId) throw new Error("La misión no indica la aplicación necesaria para el logro en juego.");
+
+    try {
+        await completeDirectHeartbeat(job, quest, task, {
+            label: "el logro en juego",
+            applicationId: appId,
+            maxStalls: 3,
+            intervalMs: desktopHeartbeatIntervalMs()
+        });
+    } catch (error) {
+        if (error instanceof CancelledError || job.controller.signal.aborted) throw new CancelledError();
+        throw new Error(
+            `${error instanceof Error ? error.message : formatError(error)} `
+            + "Discord valida ACHIEVEMENT_IN_GAME con el logro obtenido realmente dentro del juego vinculado; no existe un backend de actividad que Cordy pueda simular para este tipo."
+        );
+    }
+}
+
+async function completeUnknownTask(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
+    const appId = task.applicationId ?? getApplicationId(quest, task.name);
+    const streamKey = await resolveStreamKey();
+    throwIfCancelled(job);
+
+    await completeDirectHeartbeat(job, quest, task, {
+        label: `la tarea ${task.name}`,
+        applicationId: appId,
+        streamKey,
+        maxStalls: 5
+    });
+}
+
 async function completeTask(job: QuestJob, quest: Quest, task: TaskInfo): Promise<void> {
     switch (task.name) {
         case "WATCH_VIDEO":
         case "WATCH_VIDEO_ON_MOBILE":
             return completeVideoQuest(job, quest, task);
         case "PLAY_ON_DESKTOP":
+        case "PLAY_ON_DESKTOP_V2":
             return completePlayQuest(job, quest, task);
         case "STREAM_ON_DESKTOP":
             return completeStreamQuest(job, quest, task);
@@ -635,8 +991,12 @@ async function completeTask(job: QuestJob, quest: Quest, task: TaskInfo): Promis
         case "PLAY_ON_XBOX":
         case "PLAY_ON_PLAYSTATION":
             return completeConsoleQuest(job, quest, task);
+        case "ACHIEVEMENT_IN_ACTIVITY":
+            return completeAchievementActivityQuest(job, quest, task);
+        case "ACHIEVEMENT_IN_GAME":
+            return completeAchievementInGameQuest(job, quest, task);
         default:
-            throw new Error(`La tarea ${task.name} no es compatible con Cordy.`);
+            return completeUnknownTask(job, quest, task);
     }
 }
 
@@ -665,21 +1025,28 @@ async function runQuest(job: QuestJob): Promise<void> {
 
         setStatus(job, "Preparando tarea...", "running");
 
+        const tried = new Set<string>();
+        let lastError: unknown = null;
         let iterations = 0;
         while (true) {
             throwIfCancelled(job);
             iterations++;
-            if (iterations > 12) throw new Error("Demasiadas tareas encadenadas; abortando por seguridad.");
+            if (iterations > 24) throw new Error("Demasiadas tareas encadenadas; abortando por seguridad.");
 
             quest = getQuestById(job.questId);
             if (!quest) throw new Error("La misión ya no está disponible.");
 
-            const plan = buildQuestPlan(quest);
+            const overrides = getPlanOverrides(job);
+            const plan = buildQuestPlan(quest, overrides);
             if (isCompleted(quest) || plan.satisfied) break;
             if (!isQuestActive(quest)) throw new Error("La misión ha expirado o ya no está activa.");
 
-            const task = plan.runnableTasks[0];
-            if (!task) throw new Error(plan.blockedReason ?? "No hay tareas compatibles para esta misión.");
+            const task = plan.runnableTasks.find(entry => !tried.has(entry.name));
+            if (!task) {
+                if (lastError) throw lastError;
+                throw new Error(plan.blockedReason ?? "No hay tareas compatibles para esta misión.");
+            }
+            tried.add(task.name);
 
             updateInfo({
                 taskName: task.name,
@@ -689,17 +1056,36 @@ async function runQuest(job: QuestJob): Promise<void> {
                 phase: "running"
             });
 
-            await completeTask(job, quest, task);
-            throwIfCancelled(job);
+            try {
+                await completeTask(job, quest, task);
+                job.completedTasks.add(task.name);
+                throwIfCancelled(job);
+            } catch (error) {
+                if (error instanceof CancelledError || job.controller.signal.aborted) throw new CancelledError();
+                lastError = error;
+                logger.warn(`Falló la tarea ${task.name} de "${job.questTitle}": ${formatError(error)}`);
+
+                const nextQuest = getQuestById(job.questId);
+                if (!nextQuest) throw error;
+                const nextPlan = buildQuestPlan(nextQuest, getPlanOverrides(job));
+                if (isCompleted(nextQuest) || nextPlan.satisfied) break;
+                const nextTask = nextPlan.runnableTasks.find(entry => !tried.has(entry.name));
+                if (!nextTask) throw error;
+
+                setStatus(job, `Reintentando con ${nextTask.label}...`, "running");
+            }
         }
 
         await waitUntil(job, () => {
             const current = getQuestById(job.questId);
-            return current !== null && isCompleted(current);
+            if (!current) return false;
+            return isCompleted(current) || buildQuestPlan(current, getPlanOverrides(job)).satisfied;
         }, 5000, 500);
 
         const finalQuest = getQuestById(job.questId);
-        const completed = finalQuest !== null && (isCompleted(finalQuest) || buildQuestPlan(finalQuest).satisfied);
+        const completed = finalQuest !== null
+            && (isCompleted(finalQuest) || buildQuestPlan(finalQuest, getPlanOverrides(job)).satisfied);
+        const storeCompleted = finalQuest !== null && isCompleted(finalQuest);
 
         if (completed) {
             logger.info(`Misión completada: ${job.questTitle}`);
@@ -707,10 +1093,18 @@ async function runQuest(job: QuestJob): Promise<void> {
                 updateInfo({
                     phase: "completed",
                     progress: activeInfo.target,
-                    statusText: "Misión completada. Reclama la recompensa manualmente."
+                    statusText: storeCompleted
+                        ? "Misión completada. Reclama la recompensa manualmente."
+                        : "Progreso enviado y aceptado. Pulsa «Actualizar lista» si Discord aún no la marca como completada."
                 });
             }
-            setNotice(job.questId, "success", "Misión completada. Ya puedes reclamar la recompensa manualmente.");
+            setNotice(
+                job.questId,
+                "success",
+                storeCompleted
+                    ? "Misión completada. Ya puedes reclamar la recompensa manualmente."
+                    : "Progreso enviado y aceptado. Discord puede tardar unos segundos en marcarla como completada; pulsa «Actualizar lista»."
+            );
         } else {
             setNotice(job.questId, "info", "Se envió todo el progreso, pero Discord aún no marca la misión como completada. Espera unos segundos o vuelve a abrir la lista.");
         }
@@ -736,6 +1130,11 @@ async function runQuest(job: QuestJob): Promise<void> {
 }
 
 export function startQuest(questId: string): void {
+    if (!settings.store.enableQuests) {
+        setNotice(questId, "error", "El módulo Misiones está desactivado en los ajustes de Cordy.");
+        return;
+    }
+
     const quest = getQuestById(questId);
     if (!quest) {
         setNotice(questId, "error", "La misión ya no está disponible.");
@@ -772,7 +1171,8 @@ export function startQuest(questId: string): void {
         controller: new AbortController(),
         cleanups: [],
         cleaned: false,
-        stopReason: null
+        stopReason: null,
+        completedTasks: new Set()
     };
 
     activeJob = job;
@@ -831,17 +1231,28 @@ export async function claimQuest(questId: string): Promise<void> {
     }
 }
 
-export function handleQuestFluxEvent(event: string, _data?: unknown): void {
+export function handleQuestFluxEvent(event: string, data?: unknown): void {
     if (event === "CONNECTION_OPEN") {
         resetQuestStoreCache();
         stopRuntime("connection");
         return;
     }
 
+    if (event === "QUESTS_SEND_HEARTBEAT_SUCCESS" && isRecord(data) && activeJob && activeInfo) {
+        const status = isRecord(data.userStatus) ? data.userStatus : null;
+        if (status && data.questId === activeJob.questId) {
+            const quest = getQuestById(activeJob.questId);
+            const responseProgress = getProgressFromStatus(status as any, activeInfo.taskName, quest ? getConfigVersion(quest) : null);
+            if (responseProgress > activeInfo.progress) {
+                activeInfo = { ...activeInfo, progress: Math.min(activeInfo.target, responseProgress) };
+            }
+        }
+    }
+
     if (activeJob && activeInfo) {
         const quest = getQuestById(activeJob.questId);
         if (quest) {
-            const plan = buildQuestPlan(quest);
+            const plan = buildQuestPlan(quest, getPlanOverrides(activeJob));
             const task = plan.tasks.find(entry => entry.name === activeInfo!.taskName);
             if (task && task.progress > activeInfo.progress) {
                 activeInfo = { ...activeInfo, progress: task.progress };

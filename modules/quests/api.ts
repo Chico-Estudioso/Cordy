@@ -5,7 +5,7 @@
  */
 
 import { findByCode } from "@webpack";
-import { RestAPI } from "@webpack/common";
+import { ChannelStore, FluxDispatcher, GuildChannelStore, RestAPI, UserStore } from "@webpack/common";
 
 import { getRewardsConfig, isRecord } from "./quests";
 import type { Quest, QuestUserStatus } from "./types";
@@ -137,6 +137,164 @@ export async function sendVideoProgress(questId: string, timestamp: number): Pro
     });
 }
 
+function camelizeStatusEntry(entry: unknown): unknown {
+    if (!isRecord(entry)) return entry;
+
+    const normalized: Record<string, unknown> = { ...entry };
+    if ("updated_at" in normalized && !("updatedAt" in normalized)) {
+        normalized.updatedAt = normalized.updated_at;
+        delete normalized.updated_at;
+    }
+    if ("completed_at" in normalized && !("completedAt" in normalized)) {
+        normalized.completedAt = normalized.completed_at;
+        delete normalized.completed_at;
+    }
+    return normalized;
+}
+
+export function normalizeUserStatusForStore(status: QuestUserStatus): Record<string, unknown> {
+    const raw = status as Record<string, any>;
+    const normalized: Record<string, unknown> = {
+        ...raw,
+        enrolledAt: raw.enrolledAt ?? raw.enrolled_at ?? null,
+        completedAt: raw.completedAt ?? raw.completed_at ?? null,
+        claimedAt: raw.claimedAt ?? raw.claimed_at ?? null,
+        streamProgressSeconds: raw.streamProgressSeconds ?? raw.stream_progress_seconds ?? null
+    };
+
+    delete normalized.enrolled_at;
+    delete normalized.completed_at;
+    delete normalized.claimed_at;
+    delete normalized.stream_progress_seconds;
+    delete normalized.updated_at;
+
+    if (isRecord(raw.progress)) {
+        const progress: Record<string, unknown> = {};
+        for (const [key, entry] of Object.entries(raw.progress)) {
+            progress[key] = camelizeStatusEntry(entry);
+        }
+        normalized.progress = progress;
+    }
+
+    return normalized;
+}
+
+function dispatchHeartbeatSuccess(questId: string, status: QuestUserStatus | null): void {
+    if (!status) return;
+
+    try {
+        FluxDispatcher.dispatch({
+            type: "QUESTS_SEND_HEARTBEAT_SUCCESS",
+            questId,
+            userStatus: normalizeUserStatusForStore(status)
+        });
+    } catch {
+        // El estado local del runtime sigue siendo la fuente de verdad si el store cambia de forma.
+    }
+}
+
+export interface HeartbeatOptions {
+    applicationId?: string | null;
+    streamKey?: string | null;
+    terminal?: boolean;
+}
+
+export interface HeartbeatResult {
+    raw: unknown;
+    status: QuestUserStatus | null;
+}
+
+export async function sendQuestHeartbeat(questId: string, options: HeartbeatOptions): Promise<HeartbeatResult> {
+    const body: Record<string, unknown> = {
+        terminal: Boolean(options.terminal)
+    };
+
+    if (options.applicationId) body.application_id = String(options.applicationId);
+    if (options.streamKey) body.stream_key = options.streamKey;
+
+    const response = await RestAPI.post({
+        url: `/quests/${questId}/heartbeat`,
+        body
+    });
+
+    const status = extractUserStatus(response);
+    if (status) dispatchHeartbeatSuccess(questId, status);
+
+    return { raw: response, status };
+}
+
+export async function resolveStreamKey(): Promise<string | null> {
+    let ownerId: string | null = null;
+    try {
+        const currentUser = (UserStore as any)?.getCurrentUser?.();
+        if (isRecord(currentUser) && typeof currentUser.id === "string") ownerId = currentUser.id;
+    } catch { }
+
+    if (!ownerId) return null;
+
+    try {
+        const privateChannels = (ChannelStore as any)?.getSortedPrivateChannels?.();
+        if (Array.isArray(privateChannels) && privateChannels.length > 0) {
+            const channelId = privateChannels[0]?.id;
+            if (typeof channelId === "string" && channelId) return `call:${channelId}:${ownerId}`;
+        }
+    } catch { }
+
+    try {
+        const guilds = (GuildChannelStore as any)?.getAllGuilds?.();
+        if (isRecord(guilds)) {
+            for (const guild of Object.values(guilds)) {
+                if (!isRecord(guild)) continue;
+                const voiceChannels = Array.isArray(guild.VOCAL) ? guild.VOCAL : [];
+                for (const entry of voiceChannels) {
+                    const channel = isRecord(entry) ? entry.channel : null;
+                    if (!isRecord(channel) || typeof channel.id !== "string" || !channel.id) continue;
+                    const guildId = channel.guild_id ?? guild.id;
+                    if (typeof guildId === "string" && guildId) {
+                        return `guild:${guildId}:${channel.id}:${ownerId}`;
+                    }
+                }
+            }
+        }
+    } catch { }
+
+    try {
+        const response = await RestAPI.get({ url: "/users/@me/channels" });
+        const list = Array.isArray(response) ? response : isRecord(response) && Array.isArray(response.body) ? response.body : null;
+        const channelId = list?.find(isRecord)?.id;
+        if (typeof channelId === "string" && channelId) return `call:${channelId}:${ownerId}`;
+    } catch { }
+
+    try {
+        const guildsResponse = await RestAPI.get({ url: "/users/@me/guilds" });
+        const guilds = Array.isArray(guildsResponse)
+            ? guildsResponse
+            : isRecord(guildsResponse) && Array.isArray(guildsResponse.body)
+                ? guildsResponse.body
+                : [];
+        for (const guild of guilds) {
+            if (!isRecord(guild) || typeof guild.id !== "string" || !/^\d+$/.test(guild.id)) continue;
+
+            const channelsResponse = await RestAPI.get({ url: `/guilds/${guild.id}/channels` });
+            const channels = Array.isArray(channelsResponse)
+                ? channelsResponse
+                : isRecord(channelsResponse) && Array.isArray(channelsResponse.body)
+                    ? channelsResponse.body
+                    : [];
+
+            let fallback: string | null = null;
+            for (const channel of channels) {
+                if (!isRecord(channel) || typeof channel.id !== "string" || !/^\d+$/.test(channel.id)) continue;
+                if (channel.type === 2) return `guild:${guild.id}:${channel.id}:${ownerId}`;
+                fallback ??= channel.id;
+            }
+            if (fallback) return `guild:${guild.id}:${fallback}:${ownerId}`;
+        }
+    } catch { }
+
+    return null;
+}
+
 export async function startConsoleQuest(questId: string): Promise<unknown> {
     return RestAPI.post({
         url: `/quests/${questId}/console/start`
@@ -152,6 +310,8 @@ export async function stopConsoleQuest(questId: string): Promise<void> {
 export interface PublicApplicationInfo {
     name: string;
     executableName: string;
+    executableRelativePath: string;
+    icon: string | null;
 }
 
 function sanitizeFileName(value: string): string {
@@ -187,14 +347,33 @@ export async function fetchPublicApplication(applicationId: string): Promise<Pub
         const windowsExecutable = executables.find(entry => isRecord(entry) && entry.os === "win32")
             ?? executables.find(isRecord);
 
-        let executableName = windowsExecutable && typeof windowsExecutable.name === "string"
-            ? sanitizeFileName(windowsExecutable.name)
+        const rawExecutablePath = windowsExecutable && typeof windowsExecutable.name === "string"
+            ? windowsExecutable.name.trim()
             : "";
+        const relativeSegments = rawExecutablePath
+            .replace(/\\/g, "/")
+            .split("/")
+            .map(segment => sanitizeFileName(segment))
+            .filter(segment => segment && segment !== "." && segment !== "..");
 
-        if (!executableName) executableName = `${sanitizeFileName(name) || "DiscordQuest"}.exe`;
-        if (!/\.[a-z0-9]{2,5}$/i.test(executableName)) executableName += ".exe";
+        let executableRelativePath = relativeSegments.join("/");
+        let executableName = relativeSegments.at(-1) ?? "";
 
-        return { name, executableName };
+        if (!executableName) {
+            const cleanAppName = sanitizeFileName(name) || "DiscordQuest";
+            executableRelativePath = `${cleanAppName}/${cleanAppName}.exe`;
+            executableName = `${cleanAppName}.exe`;
+        }
+        if (!/\.[a-z0-9]{2,5}$/i.test(executableName)) {
+            executableName += ".exe";
+            executableRelativePath = relativeSegments.length > 0
+                ? [...relativeSegments.slice(0, -1), executableName].join("/")
+                : `${sanitizeFileName(name) || "DiscordQuest"}/${executableName}`;
+        }
+
+        const icon = typeof app.icon === "string" && app.icon.trim() ? app.icon.trim() : null;
+
+        return { name, executableName, executableRelativePath, icon };
     } catch {
         return null;
     }
