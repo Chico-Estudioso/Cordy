@@ -39,7 +39,7 @@ if [[ ! -f "${VENCORD_DIR}/package.json" || ! -d "${VENCORD_DIR}/src" ]]; then
     exit 1
 fi
 
-for required in index.tsx settings.ts components modules; do
+for required in index.tsx native.ts settings.ts components modules; do
     if [[ ! -e "${CORDY_DIR}/${required}" ]]; then
         echo "Error: falta ${CORDY_DIR}/${required} en el repositorio de Cordy." >&2
         exit 1
@@ -57,7 +57,7 @@ if [[ -L "${TARGET_DIR}" || -e "${TARGET_DIR}" ]]; then
 fi
 
 mkdir -p "${TARGET_DIR}"
-cp -R "${CORDY_DIR}/index.tsx" "${CORDY_DIR}/settings.ts" "${CORDY_DIR}/components" "${CORDY_DIR}/modules" "${TARGET_DIR}/"
+cp -R "${CORDY_DIR}/index.tsx" "${CORDY_DIR}/native.ts" "${CORDY_DIR}/settings.ts" "${CORDY_DIR}/components" "${CORDY_DIR}/modules" "${TARGET_DIR}/"
 
 echo "Cordy copiado en: ${TARGET_DIR}"
 echo

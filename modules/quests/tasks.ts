@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { settings } from "../../settings";
 import { asFiniteNumber, getApplicationId, getQuestTitle, getTaskConfig, getTaskProgress, isRecord } from "./quests";
 import type { Quest } from "./types";
 
@@ -22,10 +23,17 @@ export interface TaskInfo {
 
 export interface QuestPlan {
     tasks: TaskInfo[];
-    /** Tareas que el usuario puede completar manualmente, en orden de ejecución. */
+    /** Tareas que el usuario puede intentar completar, en orden de prioridad. */
     runnableTasks: TaskInfo[];
     satisfied: boolean;
     blockedReason: string | null;
+}
+
+export interface QuestPlanOverrides {
+    /** Progreso local opcional (por ejemplo, devuelto por un heartbeat directo). */
+    progress?: (taskName: string, storedProgress: number) => number;
+    /** Tareas completadas localmente aunque QuestStore aún no se haya actualizado. */
+    completed?: (taskName: string) => boolean;
 }
 
 export const TASK_LABELS: Record<string, string> = {
@@ -41,37 +49,53 @@ export const TASK_LABELS: Record<string, string> = {
     ACHIEVEMENT_IN_ACTIVITY: "Logro en actividad"
 };
 
-export const SUPPORTED_TASKS = new Set([
-    "WATCH_VIDEO",
-    "WATCH_VIDEO_ON_MOBILE",
+export const SUPPORTED_TASKS = new Set(Object.keys(TASK_LABELS));
+
+const NEEDS_APPLICATION = new Set([
     "PLAY_ON_DESKTOP",
+    "PLAY_ON_DESKTOP_V2",
     "STREAM_ON_DESKTOP",
-    "PLAY_ACTIVITY",
-    "PLAY_ON_XBOX",
-    "PLAY_ON_PLAYSTATION"
+    "ACHIEVEMENT_IN_ACTIVITY",
+    "ACHIEVEMENT_IN_GAME"
 ]);
 
-const NEEDS_APPLICATION = new Set(["PLAY_ON_DESKTOP", "STREAM_ON_DESKTOP"]);
-
-const TASK_PRIORITY = [
+const DESKTOP_ONLY_TASKS = new Set([
     "PLAY_ON_DESKTOP",
+    "PLAY_ON_DESKTOP_V2",
+    "STREAM_ON_DESKTOP",
+    "PLAY_ON_XBOX",
+    "PLAY_ON_PLAYSTATION",
+    "ACHIEVEMENT_IN_ACTIVITY",
+    "ACHIEVEMENT_IN_GAME"
+]);
+
+export const DEFAULT_TASK_ORDER = [
+    "PLAY_ON_DESKTOP",
+    "PLAY_ON_DESKTOP_V2",
     "PLAY_ACTIVITY",
     "WATCH_VIDEO",
     "WATCH_VIDEO_ON_MOBILE",
     "STREAM_ON_DESKTOP",
+    "ACHIEVEMENT_IN_ACTIVITY",
     "PLAY_ON_XBOX",
-    "PLAY_ON_PLAYSTATION"
+    "PLAY_ON_PLAYSTATION",
+    "ACHIEVEMENT_IN_GAME"
 ];
 
 const TASK_NOTES: Record<string, string> = {
-    PLAY_ON_DESKTOP: "Se simula el juego en segundo plano; no hace falta instalarlo ni abrirlo.",
-    PLAY_ACTIVITY: "Se envían heartbeats de actividad sin abrir el juego.",
+    PLAY_ON_DESKTOP: "Estrategia configurable: heartbeat directo por API (cualquier plataforma y juego) o simulación local; el modo automático combina ambos.",
+    PLAY_ON_DESKTOP_V2: "Usa la misma estrategia configurable que PLAY_ON_DESKTOP con el identificador de aplicación de la tarea.",
+    PLAY_ACTIVITY: "Envía heartbeats de actividad con una clave de voz o la aplicación de la misión, sin abrir el juego.",
     WATCH_VIDEO: "Se envía el progreso del vídeo en tiempo real, sin reproducirlo.",
     WATCH_VIDEO_ON_MOBILE: "Se envía el progreso del vídeo en tiempo real sin usar el móvil.",
-    STREAM_ON_DESKTOP: "Requiere iniciar una transmisión en un canal de voz con al menos un espectador.",
-    PLAY_ON_XBOX: "Requiere una cuenta de Xbox vinculada y en línea jugando al juego; Discord no permite simularlo desde PC.",
-    PLAY_ON_PLAYSTATION: "Requiere una cuenta de PlayStation vinculada y en línea jugando al juego; Discord no permite simularlo desde PC."
+    STREAM_ON_DESKTOP: "Intenta heartbeat directo con clave de voz; si falla o no acredita progreso, el modo automático usa la simulación local con Go Live y un espectador.",
+    PLAY_ON_XBOX: "Intenta heartbeat directo o seguimiento de consola; Discord puede exigir una cuenta de Xbox vinculada y en línea.",
+    PLAY_ON_PLAYSTATION: "Intenta heartbeat directo o seguimiento de consola; Discord puede exigir una cuenta de PlayStation vinculada y en línea.",
+    ACHIEVEMENT_IN_ACTIVITY: "Intenta heartbeat directo; si se habilita el bypass OAuth, completa el logro mediante el backend Discord Says.",
+    ACHIEVEMENT_IN_GAME: "Intenta heartbeat directo; si Discord exige el logro real dentro del juego vinculado, no se puede falsear."
 };
+
+const UNKNOWN_TASK_NOTE = "Tipo de tarea desconocido: se intentará completar mediante heartbeat directo por API con la aplicación de la misión.";
 
 export function normalizeJoinOperator(value: unknown): JoinOperator {
     return typeof value === "string" && value.toLowerCase() === "and" ? "and" : "or";
@@ -85,20 +109,35 @@ export function isDurationTask(name: string): boolean {
     return !name.startsWith("ACHIEVEMENT_");
 }
 
+export function isDesktopOnlyTask(name: string): boolean {
+    return DESKTOP_ONLY_TASKS.has(name);
+}
+
 export function getTaskNote(name: string): string | null {
-    return TASK_NOTES[name] ?? null;
+    return TASK_NOTES[name] ?? UNKNOWN_TASK_NOTE;
 }
 
-function priorityOf(name: string): number {
-    const index = TASK_PRIORITY.indexOf(name);
-    return index === -1 ? TASK_PRIORITY.length : index;
+export function getConfiguredTaskOrder(): string[] {
+    const raw = settings.store.taskOrder;
+    if (typeof raw !== "string" || !raw.trim()) return DEFAULT_TASK_ORDER;
+
+    const parsed = raw
+        .split(",")
+        .map(entry => entry.trim().toUpperCase())
+        .filter(Boolean);
+    return parsed.length > 0 ? [...new Set(parsed)] : DEFAULT_TASK_ORDER;
 }
 
-function sortByPriority(tasks: TaskInfo[]): TaskInfo[] {
-    return [...tasks].sort((a, b) => priorityOf(a.name) - priorityOf(b.name) || a.name.localeCompare(b.name));
+function priorityOf(name: string, order: string[]): number {
+    const index = order.indexOf(name);
+    return index === -1 ? order.length : index;
 }
 
-export function buildQuestPlan(quest: Quest): QuestPlan {
+function sortByPriority(tasks: TaskInfo[], order: string[]): TaskInfo[] {
+    return [...tasks].sort((a, b) => priorityOf(a.name, order) - priorityOf(b.name, order) || a.name.localeCompare(b.name));
+}
+
+export function buildQuestPlan(quest: Quest, overrides?: QuestPlanOverrides): QuestPlan {
     const taskConfig = getTaskConfig(quest);
     const rawTasks = taskConfig?.tasks;
 
@@ -112,6 +151,8 @@ export function buildQuestPlan(quest: Quest): QuestPlan {
     }
 
     const tasks: TaskInfo[] = [];
+    const allowAnyPlatform = settings.store.attemptOnAnyPlatform !== false;
+    const platformBlocked = !IS_DISCORD_DESKTOP && !allowAnyPlatform;
 
     for (const [rawName, rawTask] of Object.entries(rawTasks)) {
         if (!isRecord(rawTask)) continue;
@@ -121,15 +162,19 @@ export function buildQuestPlan(quest: Quest): QuestPlan {
 
         const name = rawName;
         const label = getTaskLabel(name);
-        const progress = Math.min(target, getTaskProgress(quest, name));
-        const completed = progress >= target;
-        const supportedBase = SUPPORTED_TASKS.has(name);
-        const applicationId = NEEDS_APPLICATION.has(name) ? getApplicationId(quest, name) : null;
+        const storedProgress = getTaskProgress(quest, name);
+        const localProgress = overrides?.progress?.(name, storedProgress) ?? storedProgress;
+        const progress = Math.min(target, Math.max(storedProgress, localProgress));
+        const completed = Boolean(overrides?.completed?.(name)) || progress >= target;
+        const applicationId = getApplicationId(quest, name);
         const missingApplication = NEEDS_APPLICATION.has(name) && !applicationId;
-        const supported = supportedBase && !missingApplication;
+        const blockedOnPlatform = platformBlocked && isDesktopOnlyTask(name);
+        const supported = !missingApplication && !blockedOnPlatform;
         const note = missingApplication
-            ? "La misión no indica la aplicación que hay que simular."
-            : getTaskNote(name);
+            ? "La misión no indica la aplicación necesaria para esta tarea."
+            : blockedOnPlatform
+                ? "Esta tarea requiere la app de escritorio y «Intentar tareas de escritorio en cualquier plataforma» está desactivado."
+                : getTaskNote(name);
 
         tasks.push({
             name,
@@ -166,6 +211,7 @@ export function buildQuestPlan(quest: Quest): QuestPlan {
         };
     }
 
+    const order = getConfiguredTaskOrder();
     const incomplete = tasks.filter(task => !task.completed);
 
     if (joinOperator === "and") {
@@ -176,32 +222,32 @@ export function buildQuestPlan(quest: Quest): QuestPlan {
                 tasks,
                 runnableTasks: [],
                 satisfied: false,
-                blockedReason: `La misión exige completar todas sus tareas y estas no son compatibles: ${labels}.`
+                blockedReason: `La misión exige completar todas sus tareas y estas no se pueden intentar: ${labels}.`
             };
         }
 
         return {
             tasks,
-            runnableTasks: sortByPriority(incomplete),
+            runnableTasks: sortByPriority(incomplete, order),
             satisfied: false,
             blockedReason: null
         };
     }
 
-    const runnable = sortByPriority(incomplete.filter(task => task.supported));
+    const runnable = sortByPriority(incomplete.filter(task => task.supported), order);
     if (runnable.length === 0) {
         const labels = incomplete.map(task => task.label).join(", ");
         return {
             tasks,
             runnableTasks: [],
             satisfied: false,
-            blockedReason: `No hay tareas compatibles para completar esta misión (${labels}).`
+            blockedReason: `No hay tareas ejecutables para esta misión (${labels}).`
         };
     }
 
     return {
         tasks,
-        runnableTasks: [runnable[0]],
+        runnableTasks: runnable,
         satisfied: false,
         blockedReason: null
     };

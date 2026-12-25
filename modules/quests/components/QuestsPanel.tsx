@@ -115,6 +115,13 @@ function noticeColor(kind: QuestNotice["kind"]): string {
     return "var(--text-muted)";
 }
 
+function formatProgressForTask(taskName: string, value: number, target?: number): string {
+    if (taskName.startsWith("ACHIEVEMENT_")) {
+        return target === undefined ? `${Math.floor(value)}` : `${Math.floor(value)} / ${target}`;
+    }
+    return target === undefined ? formatDuration(value) : `${formatDuration(value)} / ${formatDuration(target)}`;
+}
+
 function ActiveJobCard({ info }: { info: ActiveJobInfo; }) {
     return (
         <Card variant="info">
@@ -132,7 +139,7 @@ function ActiveJobCard({ info }: { info: ActiveJobInfo; }) {
                 </Flex>
                 <ProgressBar value={info.progress} max={info.target} />
                 <Text size="xs" style={{ color: "var(--text-muted)" }}>
-                    Progreso: {formatDuration(info.progress)} / {formatDuration(info.target)}
+                    Progreso: {formatProgressForTask(info.taskName, info.progress, info.target)}
                 </Text>
             </Flex>
         </Card>
@@ -239,7 +246,7 @@ function QuestCard({ quest, plan, active }: { quest: Quest; plan: QuestPlan; act
 
                 <Flex justifyContent="space-between" alignItems="center" gap="0.75em" flexWrap="wrap">
                     <Text size="xs" style={{ color: "var(--text-muted)" }}>
-                        {displayTask ? `${formatDuration(progress)} / ${formatDuration(target)}` : "Sin progreso"}
+                        {displayTask ? formatTaskProgress(displayTask) : "Sin progreso"}
                         {" · "}Expira: {formatDate(expiresAt)}
                     </Text>
                     <Flex gap="0.5em" alignItems="center">
@@ -289,6 +296,30 @@ export default function QuestsPanel() {
         );
     }
 
+    if (settings.store.enableQuests === false) {
+        return (
+            <Card variant="warning">
+                <Flex flexDirection="column" gap="0.5em">
+                    <Heading tag="h4">Módulo Misiones desactivado</Heading>
+                    <Paragraph>
+                        El módulo de Misiones está desactivado en los ajustes de Cordy. No se ejecuta ninguna tarea en segundo plano.
+                    </Paragraph>
+                    <Flex>
+                        <Button
+                            size="small"
+                            variant="primary"
+                            onClick={() => {
+                                settings.store.enableQuests = true;
+                            }}
+                        >
+                            Activar módulo Misiones
+                        </Button>
+                    </Flex>
+                </Flex>
+            </Card>
+        );
+    }
+
     const storeAvailable = getQuestsStore() !== null;
     const showUnsupported = settings.store.showUnsupported;
 
@@ -327,7 +358,8 @@ export default function QuestsPanel() {
                 <Heading tag="h3">Misiones de Discord</Heading>
                 <Paragraph>
                     Lista de Discord Quests disponibles en tu cuenta. Nada se ejecuta automáticamente: elige una misión y pulsa
-                    «Completar misión» para inscribirte y simular su progreso en segundo plano. Después reclama la recompensa manualmente.
+                    «Completar misión» para inscribirte y aplicar la estrategia configurada (heartbeat directo, simulación local,
+                    seguimiento de consola o bypass OAuth). Después reclama la recompensa manualmente.
                 </Paragraph>
             </Flex>
 
@@ -336,8 +368,10 @@ export default function QuestsPanel() {
                     <Heading tag="h4">Aviso</Heading>
                     <Paragraph>
                         Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta.
-                        Úsalo solo en tu propia cuenta y bajo tu responsabilidad. Las misiones de consola requieren una cuenta vinculada
-                        en línea y las de transmisión requieren un espectador; los logros no se pueden simular desde PC.
+                        Úsalo solo en tu propia cuenta y bajo tu responsabilidad. El heartbeat directo intenta funcionar en cualquier
+                        plataforma y juego, pero Discord puede seguir exigiendo una cuenta de consola vinculada, un Go Live real con
+                        espectador o un logro conseguido dentro del juego. El bypass OAuth de logros acepta el riesgo más alto y está
+                        desactivado por defecto.
                     </Paragraph>
                 </Flex>
             </Card>
