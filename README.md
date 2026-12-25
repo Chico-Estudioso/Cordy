@@ -226,18 +226,25 @@ Cordy/
 ├── scripts/
 │   └── instalar.sh               # Copia el plugin (incluido native.ts) a Vencord
 ├── CHANGELOG.md
+├── DESARROLLO.md                 # Pasos recurrentes de desarrollo, build e inyección
 ├── LICENSE
 └── README.md
 ```
 
 ## Desarrollo
 
-Tras modificar el plugin, vuelve a copiarlo en Vencord (con `./scripts/instalar.sh /ruta/a/tu/Vencord`) y ejecuta desde Vencord:
+El flujo completo —qué copiar, cuándo hace falta `pnpm build`, cuándo `pnpm inject`, cómo probar `native.ts` y cómo publicar cambios— está detallado en [DESARROLLO.md](DESARROLLO.md).
+
+Resumen rápido tras modificar el plugin:
 
 ```bash
+./scripts/instalar.sh /ruta/a/tu/Vencord
+cd /ruta/a/tu/Vencord
 pnpm test:ts
 pnpm lint
 pnpm build
+# Reinicia Discord por completo. `pnpm inject` solo hace falta la primera vez
+# o tras actualizar/reinstalar Discord o Vencord.
 ```
 
 ## Licencia
