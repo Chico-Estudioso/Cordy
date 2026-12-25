@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de Cordy se documentan en este archivo.
 
+## [No publicado]
+
+### Añadido
+
+- Documento [DESARROLLO.md](DESARROLLO.md) con el flujo recurrente de desarrollo: copiar Cordy a Vencord, cuándo ejecutar `pnpm test:ts`, `pnpm lint`, `pnpm build` y `pnpm inject`, cómo probar `native.ts` y cómo publicar cambios.
+
 ## [v0.2.0] - 2026-12-25
 
 ### Añadido

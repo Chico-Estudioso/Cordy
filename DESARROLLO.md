@@ -1,0 +1,107 @@
+# Desarrollo y flujo de trabajo
+
+Este documento reúne los pasos que hay que repetir al modificar Cordy y querer probarlo dentro de Vencord, además de los pasos para publicar cambios en el repositorio.
+
+## Requisitos previos
+
+- Node.js 18 o superior y `pnpm`.
+- Una copia local de Vencord (por ejemplo en `../Vencord` respecto a Cordy).
+- Discord de escritorio con Vencord inyectado (para probar en la app real).
+
+La **primera vez** que se prepara el entorno de desarrollo:
+
+```bash
+cd /ruta/a/Cordy
+./scripts/instalar.sh /ruta/a/Vencord
+
+cd /ruta/a/Vencord
+pnpm install --frozen-lockfile
+pnpm test:ts
+pnpm build
+pnpm inject
+```
+
+Después de `pnpm inject`, cierra Discord por completo y vuelve a abrirlo. El script `instalar.sh` usa `../Vencord` si no se le pasa ruta, y siempre copia el contenido de Cordy en `Vencord/src/userplugins/cordy`. **No uses un symlink** en lugar de la copia: el empaquetador de Vencord puede resolver los alias `@components/*`, `@webpack/*`, etc. fuera de `src/` y fallar.
+
+## Cada vez que cambias el código de Cordy
+
+El ciclo normal es este:
+
+1. **Edita siempre en el repositorio de Cordy**, no en `Vencord/src/userplugins/cordy` (la copia se sobrescribe en el siguiente paso).
+
+2. **Copia Cordy a Vencord** (incluye `index.tsx`, `native.ts`, `settings.ts`, `components/` y `modules/`):
+
+   ```bash
+   cd /ruta/a/Cordy
+   ./scripts/instalar.sh /ruta/a/Vencord
+   ```
+
+3. **Comprueba tipos y lint, y compila** dentro de Vencord:
+
+   ```bash
+   cd /ruta/a/Vencord
+   pnpm test:ts
+   pnpm lint
+   pnpm build
+   ```
+
+4. **Aplica los cambios en Discord**:
+   - Si ya ejecutaste `pnpm inject` antes y sigues con la misma instalación de Vencord/Discord, **normalmente no hace falta repetir `pnpm inject`**: `pnpm build` actualiza `dist/` y Vencord en modo desarrollo carga ese `dist/` al arrancar. Basta con **reiniciar Discord por completo** (cerrar también desde el icono de la bandeja del sistema, no solo cerrar la ventana).
+   - Ejecuta `pnpm inject` si es la **primera vez**, si has **actualizado o reinstalado Discord o Vencord**, o si has perdido el parche. Después reinicia Discord.
+   - Si tras reiniciar no ves los cambios, ejecuta `pnpm inject` y vuelve a reiniciar Discord.
+
+5. **Prueba en Discord**: activa el plugin **Cordy** en Ajustes → Vencord → Plugins y entra en sus ajustes para abrir las pestañas de los módulos.
+
+## ¿Cuándo hace falta cada comando?
+
+| Comando | ¿Cada cambio? | Cuándo se ejecuta | Qué hace |
+| --- | --- | --- | --- |
+| `./scripts/instalar.sh /ruta/a/Vencord` | Sí | Siempre que quieras probar cambios de Cordy en Vencord, o al cambiar de rama. | Borra la copia anterior y copia los archivos actuales de Cordy en `src/userplugins/cordy`. |
+| `pnpm install --frozen-lockfile` | No | Solo la primera vez o si cambian `package.json` o el lockfile de Vencord. | Instala las dependencias de Vencord. |
+| `pnpm test:ts` | Recomendado | Después de cambios en archivos TypeScript/TSX. | Comprueba los tipos sin emitir archivos. |
+| `pnpm lint` | Recomendado | Después de cambios de código. | Ejecuta el linter (`oxlint`) de Vencord. |
+| `pnpm build` | Sí | Siempre que haya cambios que quieras probar en Discord (incluidos cambios en `native.ts`, `settings.ts` o solo estilos/interfaz). | Compila los plugins y genera `Vencord/dist/`, incluido el proceso principal para `native.ts`. |
+| `pnpm inject` | No | Primera instalación, tras actualizar/reinstalar Discord o Vencord, o si Discord dejó de cargar Vencord. | Parchea la instalación de Discord para cargar Vencord en modo desarrollo desde tu copia local. |
+| Reiniciar Discord por completo | Sí | Después de cada `pnpm build` que quieras probar. | Hace que Discord cargue el nuevo `dist/`. |
+
+> Nota: los cambios solo en documentación o en el `LICENSE` no necesitan copiarse a Vencord ni compilarse para probarlos.
+
+## Cambios en `native.ts`
+
+`native.ts` se compila en el proceso principal de Vencord (`dist/vencordDesktopMain.js` o equivalente) y no en el renderer. Por eso, cada vez que lo modifiques:
+
+1. Ejecuta `./scripts/instalar.sh /ruta/a/Vencord`.
+2. Ejecuta `pnpm build`.
+3. Reinicia Discord por completo.
+4. Si los helpers nativos no aparecen en `VencordNative.pluginHelpers.Cordy`, vuelve a ejecutar `pnpm inject` y reinicia de nuevo.
+
+## Publicar cambios en Cordy
+
+El flujo habitual es rama aparte, push, PR y merge:
+
+```bash
+cd /ruta/a/Cordy
+git checkout main
+git pull --ff-only
+git checkout -b feat/mi-cambio
+
+# hacer cambios y probarlos
+
+git add -A
+git commit -m "feat: descripción del cambio"
+git push -u origin feat/mi-cambio
+gh pr create --base main --head feat/mi-cambio --title "..." --body "..."
+gh pr merge --merge
+
+git checkout main
+git pull --ff-only
+```
+
+No hace falta ejecutar `pnpm build` ni copiar a Vencord para hacer el commit o el push: el repositorio de Cordy solo guarda el código fuente del plugin; Vencord y su `dist/` se mantienen en la otra carpeta.
+
+## Problemas frecuentes
+
+- **Error de resolución con `@components/...`, `@webpack/...`, etc.**: suele venir de usar un symlink en lugar de una copia. Ejecuta de nuevo `./scripts/instalar.sh /ruta/a/Vencord`.
+- **Los cambios no aparecen en Discord**: comprueba que `./scripts/instalar.sh` se ejecutó después del último cambio, que `pnpm build` terminó sin errores y que cerraste Discord por completo. Si sigue igual, ejecuta `pnpm inject` y reinicia.
+- **Error de tipos en `pnpm test:ts`**: no avances al build; corrige primero el error en Cordy y vuelve a copiar.
+- **`pnpm install` no es necesario en cada iteración**: solo si Vencord cambia sus dependencias.
