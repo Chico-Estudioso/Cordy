@@ -82,14 +82,14 @@ Las doce add-ons comunitarias se integraron como módulos `CordyModule` independ
 | --- | --- | --- | --- | --- | --- |
 | **FakeDeafen** | `enableFakeDeafen` | Nandak070 | GPL-3.0-or-later | Sí (parche del botón) | Simula sordera y silencio ante los demás sin dejar de oír; añade botón en la cuenta y atajo `Ctrl+Mayús+Q` opcional. Simular estados de voz puede incumplir normas de servidores o Discord; no lo uses para eludir moderación. |
 | **VoiceChatUtilities** | `enableVoiceChatUtilities` | Nandak070 y dutake | GPL-3.0-or-later | No | Añade acciones masivas al menú contextual de canales de voz: desconectar, silenciar, ensordecer o mover a todos sus miembros. Requiere permisos y puede conllevar sanciones si se abusa; pausas configurables con `waitAfter` y `waitSeconds`. |
-| **BetterActivities** | `enableBetterActivities` | Vendicated, D3SOX, Arjix, AutumnVN, thororen e IllusiuonOfLiving | GPL-3.0-or-later | Sí (parches estáticos) | Muestra iconos de actividad en la lista de miembros, un carrusel con todas las actividades en perfiles y el panel de actividades de la cuenta. Los parches estáticos dependen de `enableBetterActivities`; recarga Discord si cambias su activación en caliente. |
+| **BetterActivities** | `enableBetterActivities` | Vendicated, D3SOX, Arjix, AutumnVN, thororen e IllusiuonOfLiving | GPL-3.0-or-later | Sí (parches de lista de miembros y estado; el popout no) | Muestra iconos de actividad en la lista de miembros, un carrusel con todas las actividades en perfiles y el panel de actividades de la cuenta. El popout de perfil responde al cambio al instante y conserva las actividades nativas cuando el módulo está desactivado; los parches de lista de miembros y estado de actividad requieren recargar Discord si cambias su activación en caliente. |
 | **FollowUser** | `enableFollowUser` | Nandak070 | GPL-3.0-or-later | Sí (indicador de barra superior) | Sigue a un usuario por voz desde su menú contextual y entra automáticamente en su canal. Añade indicador en la barra superior y opciones conservadoras (`executeOnFollow`, `onlyManualTrigger`, `followLeave`, `autoMoveBack`, `channelFull`). Respeta la privacidad y las normas del servidor. |
 | **NotifyUserChanges** | `enableNotifyUserChanges` | 0fau y najette | GPL-3.0-or-later | No | Vigila cambios de estado, voz, perfil, apodo y actividad de las personas elegidas y muestra notificaciones animadas con historial y filtros. Puede resultar intrusivo; avisa solo a quien corresponda y respeta las expectativas de privacidad del servidor. |
 | **ChannelTabs** | `enableChannelTabs` | kamaras | GPL-3.0-or-later | No | Barra de pestañas para canales, mensajes directos, rutas y grupos, con fijado, restauración, menús contextuales y atajos. Usa el registro interno de atajos de Cordy (no necesita `settingsHub`) y expone `window.__channelTabs` solo mientras el módulo está activo. |
 | **HotkeyNav** | `enableHotkeyNav` | kamaras | GPL-3.0-or-later | No | Atajos de teclado y pistas visuales para saltar a notificaciones, mensajes directos, servidores y canales. Usa el registro interno de Cordy compatible con `_libKeybindRegistry` sin sobrescribir el de otros plugins. |
 | **MinimalCallBar** | `enableMinimalCallBar` | kamaras | GPL-3.0-or-later | No | Sustituye el panel grande de llamadas por una barra compacta de 32 px para llamadas privadas y canales de voz, con avatares, duración, ping, tooltip y menús de volumen/silencio local. Expone `window.__minimalCallBar` solo mientras está activo y se integra con ChannelTabs (módulo de Cordy) en modo pestaña. |
 | **BetterBlockIgnore** | `enableBetterBlockIgnore` | kamaras (basado en NoBlockedMessages de rushii, Samu y jamesbt365) | GPL-3.0-or-later | Sí (parches de mensajes, reacciones y lista de miembros) | Oculta de forma más completa mensajes, respuestas, menciones, reacciones y filas de la lista de miembros de usuarios bloqueados o ignorados. Los filtros en tiempo de ejecución se apagan al instante, pero retirar los parches estáticos exige recargar Discord. |
-| **CompactDMBar** | `enableCompactDMBar` | itsmeares | GPL-3.0-or-later | Sí (según ficha del módulo) | Permite alternar la barra lateral de Inicio/Mensajes directos entre el diseño normal y una barra compacta solo con iconos, recordando anchuras por ruta con claves ocultas. |
+| **CompactDMBar** | `enableCompactDMBar` | itsmeares | GPL-3.0-or-later | Sí (botón del panel de cuenta) | Permite alternar la barra lateral de Inicio/Mensajes directos entre el diseño normal y una barra compacta solo con iconos, recordando anchuras por ruta con claves ocultas. |
 | **EntranceSounds** | `enableEntranceSounds` | itsmeares | GPL-3.0-or-later | Sí (parches del motor de voz y selector) | Desbloquea el selector nativo de sonidos de entrada sin necesidad de Nitro y reproduce sonidos de entrada en canales de voz de otros servidores mezclándolos localmente con el micrófono. **Riesgo alto de ToS**; desactívalo y recarga Discord si notas eco, cortes o problemas de audio. |
 | **AntiRickroll** | `enableAntiRickroll` | Nandak070 | MIT (con componentes de Vencord GPL-3.0-or-later) | No | Muestra un aviso visible en mensajes que contienen enlaces de Rickroll conocidos, enmascarados o añadidos por ti (`customLinks`, `customVideoIds`). Solo es informativo: no bloquea ni modifica mensajes ni enlaces. |
 
@@ -131,6 +131,8 @@ Después compila e inyecta Vencord:
 cd /ruta/a/tu/Vencord
 pnpm install --frozen-lockfile
 pnpm test:ts
+pnpm lint
+pnpm fmt:check
 pnpm build
 pnpm inject
 ```
@@ -312,6 +314,7 @@ Resumen rápido tras modificar el plugin:
 cd /ruta/a/tu/Vencord
 pnpm test:ts
 pnpm lint
+pnpm fmt:check
 pnpm build
 # Reinicia Discord por completo. `pnpm inject` solo hace falta la primera vez
 # o tras actualizar/reinstalar Discord o Vencord.

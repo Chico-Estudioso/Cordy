@@ -4,9 +4,7 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 ## [No publicado]
 
-### Añadido
-
-- Documento [DESARROLLO.md](DESARROLLO.md) con el flujo recurrente de desarrollo: copiar Cordy a Vencord, cuándo ejecutar `pnpm test:ts`, `pnpm lint`, `pnpm build` y `pnpm inject`, cómo probar `native.ts` y cómo publicar cambios.
+Sin cambios pendientes de publicar.
 
 ## [v0.3.0] - 2026-12-26
 
@@ -28,8 +26,8 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 - Sistema compartido para las add-ons: `modules/compartido/settingsAdapter.ts` (`createCordySettings`), `modules/compartido/panel.tsx` (`ModulePanel`), animaciones compartidas y registro interno de atajos en `modules/compartido/keybinds/` basado en `_libKeybindRegistry` de kamaras.
 - Detección de conflictos entre módulos propios y plugins externos en `modules/index.ts`; el panel muestra el módulo y el plugin implicados, el motivo, la recomendación y permite desactivar el módulo o aplicar una configuración de menos conflictos.
 - Ajustes nuevos en `settings.ts` para las doce add-ons (incluidas claves ocultas para datos internos de NotifyUserChanges, ChannelTabs, CompactDMBar y FollowUser) y propagación de cambios mediante `modules/settingsHooks.ts`.
-- Parches estáticos de los módulos portados declarados en `index.tsx`, con guards en tiempo de ejecución para que las funciones no actúen cuando el módulo está desactivado.
-- Documentación actualizada en `README.md` con tabla de add-ons, autores, licencias, claves, avisos de ToS y limitaciones; `CHANGELOG.md` ampliado con esta versión.
+- Parches estáticos de los módulos portados declarados en `index.tsx`, con guards en tiempo de ejecución para que las funciones no actúen cuando el módulo está desactivado. El popout de perfil de BetterActivities conserva el renderizado nativo cuando el módulo está apagado y responde al cambio sin recargar; los parches de lista de miembros y estado de actividad siguen requiriendo recarga al cambiar su activación en caliente.
+- Documentación actualizada en `README.md` con tabla de add-ons, autores, licencias, claves, avisos de ToS y limitaciones; `CHANGELOG.md` ampliado con esta versión; documento [DESARROLLO.md](DESARROLLO.md) con el flujo recurrente de desarrollo: copiar Cordy a Vencord, cuándo ejecutar `pnpm test:ts`, `pnpm lint`, `pnpm fmt:check`, `pnpm build` y `pnpm inject`, cómo probar `native.ts` y cómo publicar cambios.
 
 ### Cambios
 
@@ -37,11 +35,11 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 - `index.tsx` combina los eventos Flux de Misiones con los de NotifyUserChanges y registra los helpers requeridos por los parches de las add-ons comunitarias.
 - `settings.ts` propaga todos los cambios de ajustes a los módulos mediante `notifySettingChange`.
 - Los módulos comunitarios usan `createCordySettings` en lugar de declarar ajustes duplicados o depender de `settingsHub`, autoactualizador o registros externos.
-- Se mantienen atribución de autores originales, licencias y avisos de ToS en cabeceras, paneles de créditos y documentación.
+- Se mantienen atribución de autores originales, licencias y avisos de ToS en cabeceras, paneles de créditos y documentación; además, las cabeceras y comentarios descriptivos de los módulos portados están en español.
 
 ### Seguridad y compatibilidad
 
-- Todas las add-ons comunitarias quedan desactivadas por defecto y limpiadas al desactivarse (oyentes, menús, adornos, temporizadores, parches en tiempo de ejecución y APIs `window.__channelTabs` / `window.__minimalCallBar`).
+- Todas las add-ons comunitarias quedan desactivadas por defecto y limpiadas al desactivarse (oyentes, menús, adornos, temporizadores, animaciones, parches en tiempo de ejecución y APIs `window.__channelTabs` / `window.__minimalCallBar`). ChannelTabs y MinimalCallBar cancelan también sus temporizadores, observadores y animaciones pendientes en paradas forzadas.
 - Los módulos con parches estáticos (`FakeDeafen`, `BetterActivities`, `FollowUser`, `BetterBlockIgnore`, `CompactDMBar` y `EntranceSounds`) indican que puede ser necesario recargar Discord al cambiar su activación.
 - Se añaden avisos explícitos sobre riesgos de ToS y moderación en FakeDeafen, VoiceChatUtilities, FollowUser, NotifyUserChanges y EntranceSounds, y se recuerda que AntiRickroll solo muestra un aviso sin bloquear mensajes.
 

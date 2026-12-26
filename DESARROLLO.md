@@ -17,6 +17,8 @@ cd /ruta/a/Cordy
 cd /ruta/a/Vencord
 pnpm install --frozen-lockfile
 pnpm test:ts
+pnpm lint
+pnpm fmt:check
 pnpm build
 pnpm inject
 ```
@@ -42,6 +44,7 @@ El ciclo normal es este:
    cd /ruta/a/Vencord
    pnpm test:ts
    pnpm lint
+   pnpm fmt:check
    pnpm build
    ```
 
@@ -60,11 +63,12 @@ El ciclo normal es este:
 | `pnpm install --frozen-lockfile` | No | Solo la primera vez o si cambian `package.json` o el lockfile de Vencord. | Instala las dependencias de Vencord. |
 | `pnpm test:ts` | Recomendado | Después de cambios en archivos TypeScript/TSX. | Comprueba los tipos sin emitir archivos. |
 | `pnpm lint` | Recomendado | Después de cambios de código. | Ejecuta el linter (`oxlint`) de Vencord. |
+| `pnpm fmt:check` | Recomendado | Después de cambios de código o estilos. | Comprueba el formato de CSS, HTML, JSON y YAML con `oxfmt` sin modificar archivos. |
 | `pnpm build` | Sí | Siempre que haya cambios que quieras probar en Discord (incluidos cambios en `native.ts`, `settings.ts` o solo estilos/interfaz). | Compila los plugins y genera `Vencord/dist/`, incluido el proceso principal para `native.ts`. |
 | `pnpm inject` | No | Primera instalación, tras actualizar/reinstalar Discord o Vencord, o si Discord dejó de cargar Vencord. | Parchea la instalación de Discord para cargar Vencord en modo desarrollo desde tu copia local. |
 | Reiniciar Discord por completo | Sí | Después de cada `pnpm build` que quieras probar. | Hace que Discord cargue el nuevo `dist/`. |
 
-> Nota: los cambios solo en documentación o en el `LICENSE` no necesitan copiarse a Vencord ni compilarse para probarlos.
+> Nota: los cambios solo en documentación o en el `LICENSE` no necesitan copiarse a Vencord ni compilarse para probarlos, aunque puedes ejecutar las comprobaciones si quieres validar el conjunto.
 
 ## Cambios en `native.ts`
 
