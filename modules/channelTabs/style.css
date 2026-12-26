@@ -1,0 +1,777 @@
+/* channelTabs — quick-access tab bar */
+
+/* ─── Tab bar ──────────────────────────────────────────────────────── */
+
+.vc-channelTabs-tabBar {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    height: var(--vc-channelTabs-barHeight, 32px);
+    min-height: var(--vc-channelTabs-barHeight, 32px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 4px;
+    gap: var(--vc-channelTabs-tabGap, 2px);
+    margin-bottom: var(--vc-channelTabs-bottomMargin, 0px);
+    scrollbar-width: none;
+}
+
+.vc-channelTabs-tabBar::-webkit-scrollbar {
+    display: none;
+}
+
+/* ─── Tab bar position via flex order ────────────────────────────── */
+
+#vc-channelTabs-container {
+    order: -2; /* top by default — before plugin chrome and Discord content */
+    position: relative;
+    z-index: 10; /* above settingsHub overlay (z-index: 5) */
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+}
+
+#vc-channelTabs-container.vc-channelTabs-bottom {
+    order: 9999; /* bottom — after all Discord content */
+}
+
+.vc-channelTabs-bottom .vc-channelTabs-tabBar {
+    border-bottom: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 0;
+    margin-top: var(--vc-channelTabs-bottomMargin, 0px);
+}
+
+/* ─── Tab ──────────────────────────────────────────────────────────── */
+
+.vc-channelTabs-tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px var(--vc-channelTabs-tabPadding, 8px);
+    height: var(--vc-channelTabs-tabHeight, 26px);
+    border-radius: var(--vc-channelTabs-tabRadius, 4px);
+    font-size: var(--vc-channelTabs-fontSize, 12px);
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    user-select: none;
+    position: relative;
+    background: transparent;
+    transition:
+        background var(--vc-anim-speed, 150ms) ease,
+        color var(--vc-anim-speed, 150ms) ease,
+        opacity var(--vc-anim-speed, 150ms) ease,
+        box-shadow var(--vc-anim-speed, 150ms) ease,
+        transform var(--vc-anim-speed, 150ms) ease;
+}
+
+.vc-channelTabs-tab:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.vc-channelTabs-tab:active:not(:has(.vc-channelTabs-tab-close:active)) {
+    transform: scale(0.97);
+}
+
+.vc-channelTabs-tab-active {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.vc-channelTabs-tab-pinned::before {
+    content: "";
+    width: var(--vc-channelTabs-iconSize, 16px);
+    height: var(--vc-channelTabs-iconSize, 16px);
+    flex-shrink: 0;
+    background: currentColor;
+    opacity: var(--vc-channelTabs-pinOpacity, 0.4);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.38 11.38a3 3 0 0 0 4.24 0l.03-.03a.5.5 0 0 0 0-.7L13.35.35a.5.5 0 0 0-.7 0l-.03.03a3 3 0 0 0 0 4.24L13 5l-2.92 2.92-3.65-.34a2 2 0 0 0-1.6.58l-.62.63a1 1 0 0 0 0 1.42l9.58 9.58a1 1 0 0 0 1.42 0l.63-.63a2 2 0 0 0 .58-1.6l-.34-3.64L19 11l.38.38ZM9.07 17.07a.5.5 0 0 1-.08.77l-5.15 3.43a.5.5 0 0 1-.63-.06l-.42-.42a.5.5 0 0 1-.06-.63L6.16 15a.5.5 0 0 1 .77-.08l2.14 2.14Z'/%3E%3C/svg%3E");
+    -webkit-mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.38 11.38a3 3 0 0 0 4.24 0l.03-.03a.5.5 0 0 0 0-.7L13.35.35a.5.5 0 0 0-.7 0l-.03.03a3 3 0 0 0 0 4.24L13 5l-2.92 2.92-3.65-.34a2 2 0 0 0-1.6.58l-.62.63a1 1 0 0 0 0 1.42l9.58 9.58a1 1 0 0 0 1.42 0l.63-.63a2 2 0 0 0 .58-1.6l-.34-3.64L19 11l.38.38ZM9.07 17.07a.5.5 0 0 1-.08.77l-5.15 3.43a.5.5 0 0 1-.63-.06l-.42-.42a.5.5 0 0 1-.06-.63L6.16 15a.5.5 0 0 1 .77-.08l2.14 2.14Z'/%3E%3C/svg%3E");
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    transition: opacity var(--vc-anim-speed, 150ms) ease;
+}
+
+.vc-channelTabs-tab-pinned:hover::before {
+    opacity: 0.7;
+}
+
+/* ─── Close button ─────────────────────────────────────────────────── */
+
+.vc-channelTabs-tab-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--vc-channelTabs-iconSize, 16px);
+    height: var(--vc-channelTabs-iconSize, 16px);
+    border-radius: 3px;
+    color: inherit;
+    opacity: 0.15;
+    flex-shrink: 0;
+    transition:
+        opacity var(--vc-anim-speed, 150ms) ease,
+        background var(--vc-anim-speed, 150ms) ease;
+}
+
+.vc-channelTabs-tab-close svg {
+    width: calc(var(--vc-channelTabs-iconSize, 16px) * 0.6);
+    height: calc(var(--vc-channelTabs-iconSize, 16px) * 0.6);
+}
+
+.vc-channelTabs-tab .vc-channelTabs-tab-close {
+    opacity: var(--vc-channelTabs-closeOpacity, 0);
+}
+
+.vc-channelTabs-tab:hover .vc-channelTabs-tab-close {
+    opacity: max(var(--vc-channelTabs-closeOpacity, 0), 0.6);
+}
+
+.vc-channelTabs-tab-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ─── New tab button ──────────────────────────────────────────────── */
+
+.vc-channelTabs-newTab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--vc-channelTabs-tabRadius, 4px);
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    flex-shrink: 0;
+    user-select: none;
+    transition:
+        background var(--vc-anim-speed, 150ms) ease,
+        color var(--vc-anim-speed, 150ms) ease;
+}
+
+.vc-channelTabs-newTab:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.vc-channelTabs-newTab:active {
+    transform: scale(0.9);
+}
+
+/* ─── Tab icon ─────────────────────────────────────────────────────── */
+
+.vc-channelTabs-tab-icon {
+    width: var(--vc-channelTabs-iconSize, 16px);
+    height: var(--vc-channelTabs-iconSize, 16px);
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: transform var(--vc-anim-speed, 150ms) ease;
+}
+
+.vc-channelTabs-tab:hover .vc-channelTabs-tab-icon {
+    transform: scale(1.1);
+}
+
+/* Invert white route icons on light theme */
+.theme-light .vc-channelTabs-tab-icon[src^="data:"] {
+    filter: invert(1);
+}
+
+/* ─── Unread / mention badges ──────────────────────────────────────── */
+
+.vc-channelTabs-tab-unread {
+    width: calc(var(--vc-channelTabs-iconSize, 16px) * 0.375);
+    height: calc(var(--vc-channelTabs-iconSize, 16px) * 0.375);
+    border-radius: 50%;
+    background: #fff;
+    flex-shrink: 0;
+    animation: vc-pop var(--vc-anim-speed, 150ms) var(--vc-anim-ease-spring, ease-out) both;
+}
+
+.vc-channelTabs-tab-mention {
+    font-size: calc(var(--vc-channelTabs-iconSize, 16px) * 0.5625);
+    font-weight: 700;
+    background: #f23f43;
+    color: #fff;
+    border-radius: 8px;
+    padding: 0 4px;
+    min-width: var(--vc-channelTabs-iconSize, 16px);
+    height: var(--vc-channelTabs-iconSize, 16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: vc-pop var(--vc-anim-speed, 150ms) var(--vc-anim-ease-spring, ease-out) both;
+}
+
+/* ─── Avatar wrapper (status dot positioning) ──────────────────────── */
+
+.vc-channelTabs-tab-avatarWrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* ─── DM status dot ───────────────────────────────────────────────── */
+
+.vc-channelTabs-statusDot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, 0.4);
+    transition: background var(--vc-anim-speed, 150ms) ease;
+}
+
+.vc-channelTabs-statusDot-online { background: #23a55a; }
+.vc-channelTabs-statusDot-idle { background: #f0b232; }
+.vc-channelTabs-statusDot-dnd { background: #f23f43; }
+.vc-channelTabs-statusDot-offline { background: #80848e; }
+
+/* ─── Typing indicator bar ────────────────────────────────────────── */
+
+.vc-channelTabs-typingBar {
+    position: absolute;
+    bottom: 0;
+    left: 4px;
+    right: 4px;
+    height: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.5);
+    animation: vc-channelTabs-typingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes vc-channelTabs-typingPulse {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+}
+
+/* ─── Active call tab ─────────────────────────────────────────────── */
+
+/* Green is reserved for the call this client is actually connected to. */
+.vc-channelTabs-tab-call {
+    box-shadow: inset 0 0 0 1px rgba(35, 165, 90, 0.33);
+    background: rgba(35, 165, 90, 0.12);
+}
+
+.vc-channelTabs-tab-call.vc-channelTabs-tab-active {
+    background: rgba(35, 165, 90, 0.2);
+}
+
+.vc-channelTabs-callIcon {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    color: #23a55a;
+    animation: vc-channelTabs-callPulse 2s ease-in-out infinite;
+}
+
+.vc-channelTabs-callIcon-pending {
+    color: var(--text-muted, #949ba4);
+    animation: none;
+}
+
+/* An occupied VC elsewhere is informative, not an active-connection state. */
+.vc-channelTabs-tab-occupied {
+    box-shadow: inset 0 0 0 1px rgba(88, 101, 242, 0.24);
+    background: rgba(88, 101, 242, 0.08);
+}
+
+.vc-channelTabs-tab-occupied.vc-channelTabs-tab-active {
+    background: rgba(88, 101, 242, 0.15);
+}
+
+.vc-channelTabs-voiceOccupants {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 14px;
+}
+
+.vc-channelTabs-voiceOccupantAvatar,
+.vc-channelTabs-voiceOccupantOverflow {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--background-base-lowest, #111214);
+    border-radius: 50%;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.vc-channelTabs-voiceOccupantAvatar {
+    object-fit: cover;
+    background: var(--background-surface-high, #313338);
+}
+
+.vc-channelTabs-voiceOccupantAvatar + .vc-channelTabs-voiceOccupantAvatar,
+.vc-channelTabs-voiceOccupantOverflow {
+    margin-left: -5px;
+}
+
+.vc-channelTabs-voiceOccupantOverflow {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-500, #5865f2);
+    color: #fff;
+    font-size: 7px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+@keyframes vc-channelTabs-callPulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+}
+
+/* ─── Muted tab ───────────────────────────────────────────────────── */
+
+.vc-channelTabs-tab-muted {
+    opacity: 0.4;
+}
+
+/* ─── Context menu icons (left-side) ─────────────────────────────── */
+
+.vc-channelTabs-contextMenu-icon {
+    opacity: 0.7;
+}
+
+/* ─── Drag feedback ───────────────────────────────────────────────── */
+
+/* The tab left behind while its ghost follows the cursor. */
+.vc-channelTabs-tab-dragging {
+    opacity: 0.32;
+    transform: scale(0.94);
+    filter: grayscale(0.6);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.vc-channelTabs-tab-dragging:hover {
+    background: transparent;
+}
+
+/* Insertion caret — grows out of nothing, then slides between slots. */
+.vc-channelTabs-dropCaret {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 3px;
+    margin: 4px 0;
+    border-radius: 2px;
+    background: var(--brand-500, #5865f2);
+    box-shadow: 0 0 6px var(--brand-500, #5865f2);
+    pointer-events: none;
+    animation:
+        vc-channelTabs-caretIn var(--vc-anim-speed, 150ms) var(--vc-anim-ease-spring, ease-out) both,
+        vc-channelTabs-caretPulse 1.1s ease-in-out var(--vc-anim-speed, 150ms) infinite;
+}
+
+@keyframes vc-channelTabs-caretIn {
+    from {
+        width: 0;
+        opacity: 0;
+        transform: scaleY(0.4);
+    }
+    to {
+        width: 3px;
+        opacity: 1;
+        transform: scaleY(1);
+    }
+}
+
+@keyframes vc-channelTabs-caretPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+/* Bar dims slightly while a drop is staged, so the caret reads as the target. */
+.vc-channelTabs-tabBar-dropActive .vc-channelTabs-tab:not(.vc-channelTabs-tab-dragging):not(.vc-channelTabs-tab-muted) {
+    opacity: 0.75;
+}
+
+/* Group chips advertise that they can swallow a tab. */
+body.vc-channelTabs-dragging-tab .vc-channelTabs-group-chip,
+body.vc-channelTabs-dragging-child .vc-channelTabs-group-chip {
+    box-shadow: inset 0 0 0 1px rgba(88, 101, 242, 0.35);
+}
+
+/* Custom drag ghost — a tilted, lifted copy of the source tab. */
+.vc-channelTabs-dragGhostHost {
+    position: fixed;
+    top: -1000px;
+    left: -1000px;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.vc-channelTabs-dragGhost {
+    background: var(--background-floating, #2b2d31);
+    color: #fff;
+    border-radius: var(--vc-channelTabs-tabRadius, 4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    transform: rotate(-2deg);
+    opacity: 0.95;
+}
+
+/* Landing flash on the tab that was just dropped. Deliberately transform-free:
+   the FLIP pass owns `transform` while the tab slides to its new slot. */
+@keyframes vc-channelTabs-settle {
+    0% { box-shadow: inset 0 0 0 2px var(--brand-500, #5865f2); }
+    100% { box-shadow: inset 0 0 0 2px rgba(88, 101, 242, 0); }
+}
+
+.vc-channelTabs-tab-settling {
+    animation: vc-channelTabs-settle 400ms var(--vc-anim-ease-out, ease-out) both;
+}
+
+/* ─── Tab open/close animations ──────────────────────────────── */
+
+@keyframes vc-channelTabs-tabOpen {
+    from {
+        max-width: 0;
+        opacity: 0;
+        padding-left: 0;
+        padding-right: 0;
+    }
+    to {
+        max-width: 300px;
+        opacity: 1;
+        padding-left: var(--vc-channelTabs-tabPadding, 8px);
+        padding-right: var(--vc-channelTabs-tabPadding, 8px);
+    }
+}
+
+@keyframes vc-channelTabs-tabClose {
+    from {
+        max-width: var(--vc-tab-close-width);
+        opacity: 1;
+    }
+    to {
+        max-width: 0;
+        opacity: 0;
+        padding-left: 0;
+        padding-right: 0;
+        margin-left: 0;
+        margin-right: 0;
+        gap: 0;
+    }
+}
+
+.vc-channelTabs-tab-opening {
+    animation: vc-channelTabs-tabOpen var(--vc-anim-speed-slow, 250ms) var(--vc-anim-ease-out, ease-out) both;
+    overflow: hidden;
+}
+
+.vc-channelTabs-tab-closing {
+    animation: vc-channelTabs-tabClose var(--vc-anim-speed, 150ms) var(--vc-anim-ease, ease) both;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* ─── Pinned tab shake (middle-click rejection) ──────────────── */
+
+@keyframes vc-channelTabs-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-3px); }
+    40% { transform: translateX(3px); }
+    60% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+}
+
+.vc-channelTabs-tab-shake {
+    animation: vc-channelTabs-shake 0.3s ease;
+}
+
+/* ─── Group Chip ─────────────────────────────────────────────────────── */
+
+.vc-channelTabs-group-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    position: relative;
+}
+
+.vc-channelTabs-group-name {
+    font-weight: 600;
+    font-size: var(--vc-channelTabs-fontSize, 12px);
+    color: var(--header-primary, #f2f3f5);
+    white-space: nowrap;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.vc-channelTabs-group-icons {
+    display: flex;
+    align-items: center;
+}
+
+.vc-channelTabs-group-icon {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    margin-left: -3px;
+    border-radius: 50%;
+    overflow: visible;
+    transition: margin-left var(--vc-anim-speed, 150ms) var(--vc-anim-ease-spring, ease-out);
+}
+
+.vc-channelTabs-group-icon:first-child {
+    margin-left: 0;
+}
+
+.vc-channelTabs-group-icon img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1.5px solid var(--background-secondary, #2b2d31);
+}
+
+.vc-channelTabs-group-icon-active img {
+    border-color: var(--brand-500, #5865f2);
+}
+
+.vc-channelTabs-group-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+}
+
+.vc-channelTabs-group-badge-mention {
+    background: var(--status-danger, #ed4245);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    min-width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+}
+
+.vc-channelTabs-group-badge-unread {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--header-primary, #f2f3f5);
+}
+
+.vc-channelTabs-group-overflow {
+    font-size: 10px;
+    color: var(--text-muted, #949ba4);
+    margin-left: 2px;
+}
+
+.vc-channelTabs-group-count {
+    font-size: 10px;
+    color: var(--text-muted, #949ba4);
+}
+
+.vc-channelTabs-group-chevron {
+    font-size: 10px;
+    color: var(--text-muted, #949ba4);
+}
+
+/* Wrapper that positions a group chip and its dropdown. */
+.vc-channelTabs-groupSlot {
+    position: relative;
+    flex-shrink: 0;
+}
+
+/* Drop target indicator — the chip is about to swallow the dragged tab. */
+.vc-channelTabs-drop-target {
+    outline: 2px solid var(--brand-500, #5865f2);
+    outline-offset: -2px;
+    border-radius: var(--vc-channelTabs-tabRadius, 4px);
+    background: rgba(88, 101, 242, 0.22) !important;
+    opacity: 1 !important;
+    animation: vc-channelTabs-absorb 900ms ease-in-out infinite;
+}
+
+@keyframes vc-channelTabs-absorb {
+    0%, 100% {
+        transform: scale(1.04);
+        outline-color: var(--brand-500, #5865f2);
+    }
+    50% {
+        transform: scale(1.08);
+        outline-color: rgba(88, 101, 242, 0.55);
+    }
+}
+
+/* The chip's child icons huddle inward as it prepares to absorb. */
+.vc-channelTabs-drop-target .vc-channelTabs-group-icon {
+    margin-left: -7px;
+}
+
+/* ─── Group Dropdown ─────────────────────────────────────────────────── */
+
+.vc-channelTabs-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1001;
+    min-width: 200px;
+    max-width: 300px;
+    background: var(--background-floating, #2b2d31);
+    border: 1px solid var(--background-modifier-accent, #4e5058);
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    margin-top: 2px;
+    border-top: 2px solid var(--brand-500, #5865f2);
+}
+
+/* Dragging a loose tab over the open dropdown adds it to the group. */
+.vc-channelTabs-dropdown-absorbing {
+    border-color: var(--brand-500, #5865f2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(88, 101, 242, 0.6);
+    background: color-mix(in srgb, var(--brand-500, #5865f2) 12%, var(--background-floating, #2b2d31));
+}
+
+/* Horizontal insertion caret between dropdown rows. */
+.vc-channelTabs-dropdown-caret {
+    height: 2px;
+    margin: 1px 4px;
+    border-radius: 1px;
+    background: var(--brand-500, #5865f2);
+    box-shadow: 0 0 6px var(--brand-500, #5865f2);
+    pointer-events: none;
+    animation: vc-channelTabs-childCaretIn var(--vc-anim-speed, 150ms) var(--vc-anim-ease-out, ease-out) both;
+}
+
+@keyframes vc-channelTabs-childCaretIn {
+    from { height: 0; opacity: 0; }
+    to { height: 2px; opacity: 1; }
+}
+
+.vc-channelTabs-dropdown-item-dragging {
+    opacity: 0.35;
+    filter: grayscale(0.6);
+}
+
+.vc-channelTabs-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--interactive-normal, #b5bac1);
+}
+
+.vc-channelTabs-dropdown-item:hover {
+    background: var(--background-modifier-hover, #36373d);
+    color: var(--interactive-hover, #dcddde);
+}
+
+.vc-channelTabs-dropdown-item-active {
+    background: var(--background-modifier-selected, #43444b);
+    color: var(--interactive-active, #f2f3f5);
+}
+
+.vc-channelTabs-dropdown-item-pinned::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='currentColor' d='M19 2H5c-1.1 0-2 .9-2 2v14l4-4h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z'/%3E%3C/svg%3E");
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    background: var(--text-muted, #949ba4);
+    flex-shrink: 0;
+}
+
+.vc-channelTabs-dropdown-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vc-channelTabs-dropdown-close {
+    background: none;
+    border: none;
+    color: var(--interactive-normal, #b5bac1);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 2px;
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+.vc-channelTabs-dropdown-item:hover .vc-channelTabs-dropdown-close {
+    opacity: 0.6;
+}
+
+.vc-channelTabs-dropdown-close:hover {
+    opacity: 1 !important;
+    color: var(--status-danger, #ed4245);
+}
+
+.vc-channelTabs-dropdown-addCurrent {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 6px 8px;
+    border: none;
+    background: none;
+    color: var(--text-muted, #949ba4);
+    cursor: pointer;
+    font-size: 12px;
+    border-top: 1px solid var(--background-modifier-accent, #4e5058);
+    margin-top: 4px;
+    border-radius: 0 0 4px 4px;
+}
+
+.vc-channelTabs-dropdown-addCurrent:hover {
+    color: var(--interactive-hover, #dcddde);
+    background: var(--background-modifier-hover, #36373d);
+}
+
+/* ─── Multi-Select ───────────────────────────────────────────────────── */
+
+.vc-channelTabs-tab-selected {
+    outline: 2px solid var(--brand-500, #5865f2);
+    outline-offset: -2px;
+}
+
+/* ─── Group Name Prompt ──────────────────────────────────────────────── */
+
+.vc-channelTabs-group-namePrompt {
+    padding: 0 4px;
+}
+
+.vc-channelTabs-group-nameInput {
+    background: var(--input-background, #1e1f22);
+    border: 1px solid var(--brand-500, #5865f2);
+    border-radius: 3px;
+    color: var(--text-normal, #dcddde);
+    font-size: var(--vc-channelTabs-fontSize, 12px);
+    padding: 2px 6px;
+    height: calc(var(--vc-channelTabs-tabHeight, 26px) - 4px);
+    width: 100px;
+    outline: none;
+}
+
+.vc-channelTabs-group-nameInput:focus {
+    border-color: var(--brand-experiment, #5865f2);
+}
+
+/* Discord made page_ a row flexbox; the tab bar stacks via `order`, so force a column. */
+[class*="page_"]:has(> #vc-channelTabs-container) {
+    flex-direction: column;
+}

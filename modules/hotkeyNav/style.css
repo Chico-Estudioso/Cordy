@@ -1,0 +1,114 @@
+.vc-hotkeyNav-keycap {
+    position: absolute;
+    z-index: 3;
+    background: #111;
+    color: #fff;
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 10px;
+    line-height: 1;
+    border-radius: 3px;
+    padding: 1px 3px;
+    border: 1px solid #555;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.vc-hotkeyNav-keycap-left {
+    bottom: -2px;
+    left: -2px;
+}
+
+.vc-hotkeyNav-keycap-right {
+    bottom: -2px;
+    right: -2px;
+}
+
+.vc-hotkeyNav-keycap-divider {
+    color: #555;
+    font-size: 9px;
+}
+
+.vc-hotkeyNav-keycap-dim {
+    color: #888;
+}
+
+/* Tecla modificadora mantenida — acento brillante */
+.vc-hotkeyNav-keycap-held {
+    color: #5865f2;
+    text-shadow: 0 0 4px rgba(88, 101, 242, 0.5);
+}
+
+/* Decorador de la barra lateral de DM — coloca la tecla sobre el avatar, desplazada 8 px hacia abajo */
+.vc-hotkeyNav-dm-decorator {
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 32px;
+    height: 32px;
+    pointer-events: none;
+}
+
+/* Hacer relativo el elemento interactivo de la fila de DM para que el decorador pueda posicionarse */
+.vc-member-list-decorators-wrapper {
+    position: static !important;
+}
+
+/* Pistas de la barra de servidores y burbujas de DM — salir del recorte del icono */
+.vc-hotkeyNav-guild-hint {
+    overflow: visible !important;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+
+/* Resaltado de la categoría activa en la lista de canales */
+.vc-hotkeyNav-cat-active {
+    border-left: 2px solid #5865f2 !important;
+    background: rgba(88, 101, 242, 0.08) !important;
+}
+
+/* Lista de canales atenuada (categorías inactivas en modo con estado) */
+.vc-hotkeyNav-cat-dimmed {
+    opacity: 0.35 !important;
+}
+
+/* ─── Aparición/desaparición animada de la tecla ───────────────────── */
+
+.vc-hotkeyNav-keycap-entering {
+    animation: vc-pop var(--vc-anim-speed, 150ms) var(--vc-anim-ease-spring, ease-out) both;
+}
+
+.vc-hotkeyNav-keycap-exiting {
+    animation: vc-fadeOut var(--vc-anim-speed-fast, 100ms) var(--vc-anim-ease, ease) both;
+}
+
+/* ─── Transiciones del resaltado de categorías ────────────────────── */
+
+.vc-hotkeyNav-cat-active {
+    transition: border-color var(--vc-anim-speed, 150ms), background-color var(--vc-anim-speed, 150ms);
+}
+
+.vc-hotkeyNav-cat-dimmed {
+    transition: opacity var(--vc-anim-speed, 150ms);
+}
+
+/* ─── Brillo de tecla mantenida (pulso animado) ──────────────────── */
+
+.vc-hotkeyNav-keycap-held {
+    animation: vc-pulse 2s ease-in-out infinite;
+}
+
+/* ─── Destello de navegación ───────────────────────────────────── */
+
+@keyframes vc-hotkeyNav-flash {
+    0% { background: rgba(88, 101, 242, 0.2); }
+    100% { background: transparent; }
+}
+
+.vc-hotkeyNav-nav-flash {
+    animation: vc-hotkeyNav-flash 1.5s ease-out;
+}

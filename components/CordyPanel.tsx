@@ -39,7 +39,7 @@ function ConflictCard({ conflict }: { conflict: ActiveConflict; }) {
         <Card variant={conflict.severity === "danger" ? "danger" : conflict.severity === "warning" ? "warning" : "info"}>
             <Flex flexDirection="column" gap="0.25em">
                 <Text size="sm" weight="semibold" style={{ color: conflictColor(conflict.severity) }}>
-                    {conflictLabel(conflict.severity)} · módulo {conflict.moduleName} ↔ plugin {conflict.plugin}
+                    {conflictLabel(conflict.severity)} · módulo {conflict.moduleName} ↔ {conflict.plugin}
                 </Text>
                 <Text size="xs">{conflict.reason}</Text>
                 {conflict.advice && (
@@ -63,7 +63,7 @@ function ConflictCard({ conflict }: { conflict: ActiveConflict; }) {
 }
 
 export default function CordyPanel() {
-    settings.use(["enableQuests", "enableDeviceIndicators", "deviceIndicatorStyle"]);
+    settings.use();
     const [activeId, setActiveId] = useState(modules[0]?.id ?? "");
     const activeModule = modules.find(module => module.id === activeId) ?? modules[0];
     const conflicts = getActiveConflicts();
