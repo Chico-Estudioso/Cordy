@@ -1,15 +1,17 @@
 # Cordy
 
-Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables y **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins.
+Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias están **desactivadas por defecto**.
 
 > [!WARNING]
 > Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta (incluida la suspensión de acceso a Quests o el Account Standing). Cordy no garantiza que Discord no detecte estas peticiones ni que las recompensas se acrediten. Úsalo solo en tu propia cuenta y bajo tu responsabilidad.
+>
+> Varias add-ons comunitarias también pueden chocar con las normas de Discord o de los servidores (por ejemplo, simular sordera o silencio, mover o desconectar a terceros, seguir a personas entre canales de voz, desbloquear el selector de sonidos de entrada sin Nitro o reproducir sonidos entre servidores). Están desactivadas por defecto, se activan bajo tu responsabilidad y conservan la atribución y licencia de sus autores originales.
 
 ## Estado
 
-- Versión actual: **v0.2.0** (2026-12-25).
-- Módulos incluidos: **Misiones** (`quests`) y **Dispositivo** (`device-indicator`).
-- Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord.
+- Versión actual: **v0.3.0** (2026-12-26).
+- Módulos incluidos: **Misiones** (`quests`), **Dispositivo** (`device-indicator`) y las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`).
+- Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord y entre módulos propios.
 
 ## Módulo Misiones
 
@@ -66,15 +68,42 @@ Añade junto a cada mensaje un indicador de la plataforma que su autor está usa
 - Añade un adorno de mensaje con identificador propio (`cordy-device-indicator`) y no parchea el cliente ni modifica el plugin oficial `PlatformIndicators`.
 - Si `PlatformIndicators` también está mostrando indicadores en mensajes, Cordy avisa de la posible duplicación y permite desactivar su propio módulo con un clic.
 
+## Add-ons comunitarias incluidas
+
+Las doce add-ons comunitarias se integraron como módulos `CordyModule` independientes, con su propio ajuste `enable*` y sin registrar plugins adicionales en Vencord. Todas están **desactivadas por defecto** para que la instalación sea conservadora: actívalas una a una desde su pestaña en Cordy o desde Ajustes → Vencord → Plugins → Cordy.
+
+- Cada módulo limpia sus oyentes, menús, adornos, temporizadores, parches en tiempo de ejecución y APIs propias en `stop()`.
+- Los ajustes internos de NotifyUserChanges, ChannelTabs, CompactDMBar y FollowUser necesarios para recordar datos se guardan en claves ocultas de Cordy (`hidden: true`).
+- Los módulos que dependen de parches estáticos de Vencord indican en su ficha que hace falta **recargar Discord** al activarlos o desactivarlos con el cliente abierto. Los guards en tiempo de ejecución impiden que sigan actuando cuando el módulo está desactivado.
+- Se conservan autores, atribución y licencia original de cada add-on en la cabecera de sus archivos, en el panel de créditos de cada módulo y en esta tabla.
+- Cordy no sustituye ni desactiva ningún plugin externo: solo avisa de solapamientos y ofrece desactivar sus propios módulos.
+
+| Add-on | Ajuste de activación | Autor(es) originales | Licencia | Recarga al activar/desactivar | Qué hace y avisos |
+| --- | --- | --- | --- | --- | --- |
+| **FakeDeafen** | `enableFakeDeafen` | Nandak070 | GPL-3.0-or-later | Sí (parche del botón) | Simula sordera y silencio ante los demás sin dejar de oír; añade botón en la cuenta y atajo `Ctrl+Mayús+Q` opcional. Simular estados de voz puede incumplir normas de servidores o Discord; no lo uses para eludir moderación. |
+| **VoiceChatUtilities** | `enableVoiceChatUtilities` | Nandak070 y dutake | GPL-3.0-or-later | No | Añade acciones masivas al menú contextual de canales de voz: desconectar, silenciar, ensordecer o mover a todos sus miembros. Requiere permisos y puede conllevar sanciones si se abusa; pausas configurables con `waitAfter` y `waitSeconds`. |
+| **BetterActivities** | `enableBetterActivities` | Vendicated, D3SOX, Arjix, AutumnVN, thororen e IllusiuonOfLiving | GPL-3.0-or-later | Sí (parches estáticos) | Muestra iconos de actividad en la lista de miembros, un carrusel con todas las actividades en perfiles y el panel de actividades de la cuenta. Los parches estáticos dependen de `enableBetterActivities`; recarga Discord si cambias su activación en caliente. |
+| **FollowUser** | `enableFollowUser` | Nandak070 | GPL-3.0-or-later | Sí (indicador de barra superior) | Sigue a un usuario por voz desde su menú contextual y entra automáticamente en su canal. Añade indicador en la barra superior y opciones conservadoras (`executeOnFollow`, `onlyManualTrigger`, `followLeave`, `autoMoveBack`, `channelFull`). Respeta la privacidad y las normas del servidor. |
+| **NotifyUserChanges** | `enableNotifyUserChanges` | 0fau y najette | GPL-3.0-or-later | No | Vigila cambios de estado, voz, perfil, apodo y actividad de las personas elegidas y muestra notificaciones animadas con historial y filtros. Puede resultar intrusivo; avisa solo a quien corresponda y respeta las expectativas de privacidad del servidor. |
+| **ChannelTabs** | `enableChannelTabs` | kamaras | GPL-3.0-or-later | No | Barra de pestañas para canales, mensajes directos, rutas y grupos, con fijado, restauración, menús contextuales y atajos. Usa el registro interno de atajos de Cordy (no necesita `settingsHub`) y expone `window.__channelTabs` solo mientras el módulo está activo. |
+| **HotkeyNav** | `enableHotkeyNav` | kamaras | GPL-3.0-or-later | No | Atajos de teclado y pistas visuales para saltar a notificaciones, mensajes directos, servidores y canales. Usa el registro interno de Cordy compatible con `_libKeybindRegistry` sin sobrescribir el de otros plugins. |
+| **MinimalCallBar** | `enableMinimalCallBar` | kamaras | GPL-3.0-or-later | No | Sustituye el panel grande de llamadas por una barra compacta de 32 px para llamadas privadas y canales de voz, con avatares, duración, ping, tooltip y menús de volumen/silencio local. Expone `window.__minimalCallBar` solo mientras está activo y se integra con ChannelTabs (módulo de Cordy) en modo pestaña. |
+| **BetterBlockIgnore** | `enableBetterBlockIgnore` | kamaras (basado en NoBlockedMessages de rushii, Samu y jamesbt365) | GPL-3.0-or-later | Sí (parches de mensajes, reacciones y lista de miembros) | Oculta de forma más completa mensajes, respuestas, menciones, reacciones y filas de la lista de miembros de usuarios bloqueados o ignorados. Los filtros en tiempo de ejecución se apagan al instante, pero retirar los parches estáticos exige recargar Discord. |
+| **CompactDMBar** | `enableCompactDMBar` | itsmeares | GPL-3.0-or-later | Sí (según ficha del módulo) | Permite alternar la barra lateral de Inicio/Mensajes directos entre el diseño normal y una barra compacta solo con iconos, recordando anchuras por ruta con claves ocultas. |
+| **EntranceSounds** | `enableEntranceSounds` | itsmeares | GPL-3.0-or-later | Sí (parches del motor de voz y selector) | Desbloquea el selector nativo de sonidos de entrada sin necesidad de Nitro y reproduce sonidos de entrada en canales de voz de otros servidores mezclándolos localmente con el micrófono. **Riesgo alto de ToS**; desactívalo y recarga Discord si notas eco, cortes o problemas de audio. |
+| **AntiRickroll** | `enableAntiRickroll` | Nandak070 | MIT (con componentes de Vencord GPL-3.0-or-later) | No | Muestra un aviso visible en mensajes que contienen enlaces de Rickroll conocidos, enmascarados o añadidos por ti (`customLinks`, `customVideoIds`). Solo es informativo: no bloquea ni modifica mensajes ni enlaces. |
+
 ## Compatibilidad y menos conflictos
 
 Cordy no pisa ni desactiva otros plugins. Cada módulo se puede activar o desactivar desde Ajustes → Vencord → Plugins → Cordy o desde su propia pestaña en el panel de Cordy. El panel muestra una sección de **Compatibilidad con otros plugins** con los solapamientos activos:
 
 - **Misiones** avisa si detecta plugins de misiones no oficiales activos (`OrionQuests`, `Questify`, `KornolQuest`, `DiscordQuestCompleter`, `BypassQuests`, `DiscordQuests`, `QuestCompleter`), porque podrían duplicar heartbeats o competir por las mismas misiones.
 - **Dispositivo** avisa si `PlatformIndicators` está activo y puede duplicar los iconos en mensajes.
-- Los avisos indican el módulo y el plugin implicados, ofrecen una recomendación y permiten **Desactivar módulo** o **Aplicar configuración de menos conflictos** (desactiva los módulos de Cordy con conflictos importantes).
+- Las add-ons comunitarias avisan de sus solapamientos con plugins externos equivalentes o relacionados (por ejemplo `FakeDeafen`/`FakeMute`, `VoiceChatUtilities`, `BetterActivities`/`MemberListActivities`/`UserVoiceShow`, `FollowUser`, `NotifyUserChanges`/`RelationshipNotifier`/`UserNotifications`, `ChannelTabs`/`OpenInNewTab`, `HotkeyNav`/`KeybindRegistry`, `MinimalCallBar`/`CallBar`, `BetterBlockIgnore`/`NoBlockedMessages`, `CompactDMBar`/`BetterDMList`, `EntranceSounds`/`Soundboard` y `AntiRickroll`).
+- El registro de conflictos también comprueba los **otros módulos de Cordy activos** con el mismo identificador o nombre, de modo que, si conviven módulos propios relacionados (por ejemplo ChannelTabs y MinimalCallBar, o FollowUser y VoiceChatUtilities), el panel muestra el aviso con su contexto aunque el plugin externo no esté instalado.
+- Los avisos indican el módulo y el plugin implicados, ofrecen una recomendación y permiten **Desactivar módulo** o **Aplicar configuración de menos conflictos** (desactiva los módulos de Cordy con conflictos importantes; los avisos informativos se muestran pero no se desactivan automáticamente).
 
-Si quieres el modo más conservador, desactiva los módulos que no uses y no tengas a la vez dos herramientas que ejecuten misiones.
+Si quieres el modo más conservador, deja todas las add-ons comunitarias desactivadas, desactiva los módulos que no uses y no tengas a la vez dos herramientas que ejecuten misiones o realicen la misma acción sobre voz o mensajes.
 
 ## Instalación
 
@@ -153,6 +182,27 @@ Los ajustes están en Ajustes → Vencord → Plugins → Cordy. Los valores por
 | Prioridad de tipos de tarea | Lista por defecto | Lista separada por comas | Orden en que se eligen las tareas cuando una misión ofrece varias. |
 | Mostrar misiones sin tareas ejecutables | Activado | — | Muestra también misiones que no tienen tareas que Cordy pueda intentar. |
 
+### Configuración de las add-ons comunitarias
+
+Todas las claves `enable*` de las add-ons comunitarias empiezan en `false`. Los ajustes específicos se agrupan por módulo en el mismo panel de Cordy y se pueden cambiar sin salir de Ajustes → Vencord → Plugins → Cordy:
+
+| Módulo | Claves de ajustes |
+| --- | --- |
+| **FakeDeafen** | `enableFakeDeafen`, `fakeMute`, `fakeDeafen`, `showButton`, `enableKeybind` |
+| **VoiceChatUtilities** | `enableVoiceChatUtilities`, `waitAfter`, `waitSeconds` |
+| **BetterActivities** | `enableBetterActivities`, `memberList`, `betterActivitiesIconSize`, `specialFirst`, `renderGifs`, `removeGameActivityStatus`, `userPopout`, `hideTooltip`, `allActivitiesStyle` |
+| **FollowUser** | `enableFollowUser`, `executeOnFollow`, `onlyManualTrigger`, `followLeave`, `autoMoveBack`, `channelFull`, `followUserId` (oculta, gestionada por el módulo) |
+| **NotifyUserChanges** | `enableNotifyUserChanges`; datos internos ocultos: `accounts`, `migrated`, `userIds`, `notifyStatus`, `notifyVoice` |
+| **ChannelTabs** | `enableChannelTabs`, `tabBarPosition`, `showServerIcon`, `autoOpenDMs`, `autoOpenMentions`, `restoreTabs`, `tabOverflowMode`, `fontSize`, `tabHeight`, `iconSize`, `tabGap`, `tabPadding`, `tabRadius`, `bottomMargin`, `animationSpeed`, `tabMaxWidth`, `closeButtonVisibility`, `activeTabStyle`, `doubleClickAction`, `contextMenuMode`, `tabsSubmenuPosition`, `pinIconOpacity`, `closeIconOpacity`, `maxGroupIcons`, `groupChipStyle`, `emptyGroupBehavior`, `tabActionConfigs` (oculta), `savedTabs` (oculta) y las claves `keybind_*` / `keybind_*_enabled` de sus atajos |
+| **HotkeyNav** | `enableHotkeyNav`, `keybind_notificationLayer`, `keybind_dmPositionalLayer`, `keybind_serverPositionalLayer`, `keybind_notificationLayer_enabled`, `keybind_dmPositionalLayer_enabled`, `keybind_serverPositionalLayer_enabled`, `trackDms`, `trackMentions`, `trackRolePings`, `trackEveryone`, `priorityOrder`, `keybind_channelNav`, `keybind_channelNav_enabled`, `channelNavMode`, `channelTimeout`, `includeCollapsedCategories`, `treatFavoritesAsCategory`, `alwaysShowHints`, `showHintsOnModHold`, `keycapSide`, `keycapStyle`, `keycapSize`, `hintOpacity` |
+| **MinimalCallBar** | `enableMinimalCallBar`, `displayMode`, `showMic`, `showDeafen`, `showCamera`, `showScreenshare`, `showOverflow`, `responsiveAvatars`, `maxVisibleAvatars`, `tooltipUsers`, `tooltipDuration`, `tooltipChannel`, `hoverDelay`, `clickAction`, `expandWhenViewing`, `showVoiceTextChat`, `keepBarWhenExpanded`, `keybind_cycleMode`, `keybind_cycleMode_enabled`, `keybind_expandCollapse`, `keybind_expandCollapse_enabled` |
+| **BetterBlockIgnore** | `enableBetterBlockIgnore`, `hideBlockedMessages`, `ignoreMessages`, `applyToIgnoredUsers`, `hideReactionsFromBlockedUsers`, `hideRepliesToBlockedUsers`, `hideMentionsOfBlockedUsers`, `hideSidebarMembers` |
+| **CompactDMBar** | `enableCompactDMBar`; estado oculto: `compactMode`, `homeWidth`, `guildWidth` |
+| **EntranceSounds** | `enableEntranceSounds` |
+| **AntiRickroll** | `enableAntiRickroll`, `customLinks`, `customVideoIds` |
+
+Los ajustes se guardan en la configuración de Vencord; los módulos que usan `createCordySettings` propagan los cambios de activación al instante. Los parches estáticos indicados en la tabla de add-ons siguen necesitando recarga de Discord para aplicarse o retirarse por completo.
+
 ## Limitaciones reales
 
 - El heartbeat directo intenta funcionar en cualquier plataforma y juego, pero **Discord decide si lo acepta**: algunos clientes alternativos reciben rechazos `40001`, y el servidor puede exigir una sesión real.
@@ -166,6 +216,9 @@ Los ajustes están en Ajustes → Vencord → Plugins → Cordy. Los valores por
 - El indicador de dispositivo muestra la presencia actual, no el dispositivo desde el que se envió cada mensaje históricamente.
 - El bypass por Discord Says requiere la app de escritorio con Vencord para usar `native.ts`; en navegador puede ser bloqueado por CORS/CSP.
 - El plugin está pensado para la app de escritorio de Discord con Vencord; las estrategias de heartbeat directo se pueden intentar en otros clientes, pero no se han probado end-to-end en todos ellos.
+- Las add-ons comunitarias dependen de componentes y tiendas internas de Discord que cambian entre versiones; si una actualización de Discord rompe un parche estático, desactiva el módulo y recarga Discord. Mantén siempre atribuidos a sus autores y licencias originales.
+- `EntranceSounds` puede infringir los términos de servicio de Discord al desbloquear sonidos de entrada sin Nitro o reproducirlos fuera de su servidor; `FakeDeafen`, `VoiceChatUtilities`, `FollowUser` y `NotifyUserChanges` pueden chocar con normas de servidores o expectativas de privacidad. Actívalas solo si entiendes el riesgo.
+- Los módulos con parches estáticos (`FakeDeafen`, `BetterActivities`, `FollowUser`, `BetterBlockIgnore`, `CompactDMBar` y `EntranceSounds`) pueden necesitar recarga de Discord para aplicar o retirar todos sus cambios; sus guards en tiempo de ejecución desactivan la lógica nueva mientras el módulo esté apagado.
 
 ## Arquitectura y cómo añadir otro add-on
 
@@ -192,9 +245,9 @@ Pasos para añadir una nueva add-on:
 3. Declara en `conflicts` los plugins de Vencord con los que pueda solaparse, con severidad, explicación y recomendación.
 4. Registra el módulo en el array `modules` de `modules/index.ts`.
 5. Si el módulo usa eventos de Flux, adornos o tareas en segundo plano, límpialo todo en `stop()` y en sus propias paradas manuales.
-6. Añade sus ajustes en `settings.ts` (con `onChange: () => notifyModuleSettingsChange()` si controla la activación del módulo) y documenta los nuevos campos en este README.
+6. Añade sus ajustes en `settings.ts` (con `onChange: () => notifyModuleSettingsChange()` si controla la activación del módulo), mapea las claves locales con `createCordySettings` si el módulo portado las usa y documenta los nuevos campos en este README.
 
-El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia.
+El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. Las **doce add-ons comunitarias** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`.
 
 ### Estructura del proyecto
 
@@ -208,7 +261,12 @@ Cordy/
 ├── modules/
 │   ├── types.ts                  # Contrato CordyModule y conflictos
 │   ├── index.ts                  # Registro, activación y detección de conflictos
-│   ├── settingsHooks.ts          # Notificación de cambios de activación
+│   ├── settingsHooks.ts          # Notificación de cambios de ajustes y activación
+│   ├── compartido/
+│   │   ├── panel.tsx             # Ficha común con estado, notas y créditos
+│   │   ├── settingsAdapter.ts    # Adaptador createCordySettings sobre los ajustes de Cordy
+│   │   ├── animations.css        # Animaciones compartidas
+│   │   └── keybinds/             # Registro interno de atajos (basado en _libKeybindRegistry de kamaras)
 │   ├── quests/
 │   │   ├── index.tsx             # Módulo Misiones y sus conflictos
 │   │   ├── types.ts              # Tipos de Quests de Discord
@@ -219,10 +277,22 @@ Cordy/
 │   │   ├── runtime.ts            # Ejecución, estrategias, simulación y limpieza
 │   │   └── components/
 │   │       └── QuestsPanel.tsx   # Interfaz del módulo Misiones
-│   └── deviceIndicator/
-│       ├── index.tsx             # Módulo Dispositivo y sus conflictos
-│       └── components/
-│           └── DeviceIndicator.tsx # Adorno de mensaje con la plataforma actual
+│   ├── deviceIndicator/
+│   │   ├── index.tsx             # Módulo Dispositivo y sus conflictos
+│   │   └── components/
+│   │       └── DeviceIndicator.tsx # Adorno de mensaje con la plataforma actual
+│   ├── fakeDeafen/               # FakeDeafen (Nandak070)
+│   ├── voiceChatUtilities/       # VoiceChatUtilities (Nandak070 y dutake)
+│   ├── betterActivities/         # BetterActivities (Vendicated y colaboradores)
+│   ├── followUser/               # FollowUser (Nandak070)
+│   ├── notifyUserChanges/        # NotifyUserChanges (0fau y najette)
+│   ├── channelTabs/              # ChannelTabs (kamaras)
+│   ├── hotkeyNav/                # HotkeyNav (kamaras)
+│   ├── minimalCallBar/           # MinimalCallBar (kamaras)
+│   ├── betterBlockIgnore/        # BetterBlockIgnore (kamaras, basado en NoBlockedMessages)
+│   ├── compactDMBar/             # CompactDMBar (itsmeares)
+│   ├── entranceSounds/           # EntranceSounds (itsmeares)
+│   └── antiRickroll/             # AntiRickroll (Nandak070)
 ├── scripts/
 │   └── instalar.sh               # Copia el plugin (incluido native.ts) a Vencord
 ├── CHANGELOG.md

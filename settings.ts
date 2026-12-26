@@ -7,22 +7,21 @@
 import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
 
-import { notifyModuleSettingsChange } from "./modules/settingsHooks";
+import { notifySettingChange } from "./modules/settingsHooks";
 
-export const settings = definePluginSettings({
+const baseSettings = definePluginSettings({
+    // ─── Módulos propios de Cordy ────────────────────────────────────────
     enableQuests: {
         type: OptionType.BOOLEAN,
         displayName: "Activar módulo Misiones",
         description: "Activa o desactiva el módulo de Discord Quests. Al desactivarlo se detiene cualquier misión en curso y se restauran las simulaciones locales.",
-        default: true,
-        onChange: () => notifyModuleSettingsChange()
+        default: true
     },
     enableDeviceIndicators: {
         type: OptionType.BOOLEAN,
         displayName: "Activar indicador de dispositivo en mensajes",
         description: "Muestra junto a cada mensaje qué plataforma está usando ahora mismo su autor (ordenador, móvil, navegador, consola o VR) según la presencia de Discord. No modifica otros plugins.",
-        default: true,
-        onChange: () => notifyModuleSettingsChange()
+        default: true
     },
     deviceIndicatorStyle: {
         type: OptionType.SELECT,
@@ -143,5 +142,930 @@ export const settings = definePluginSettings({
         displayName: "Mostrar misiones sin tareas ejecutables",
         description: "Muestra también misiones que no tienen ninguna tarea que Cordy pueda intentar.",
         default: true
+    },
+
+    // ─── Activación de add-ons comunitarias ──────────────────────────────
+    enableFakeDeafen: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar FakeDeafen (sordera simulada)",
+        description: "Permite aparentar estar sordo o silenciado ante los demás sin dejar de oír realmente. Empieza desactivado para no alterar tu estado de voz sin permiso.",
+        default: false
+    },
+    enableVoiceChatUtilities: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar VoiceChatUtilities (acciones masivas en canales de voz)",
+        description: "Añade al menú contextual de canales de voz opciones para silenciar, ensordecer, mover o desconectar a todos sus miembros. Empieza desactivado por sus efectos sobre terceros.",
+        default: false
+    },
+    enableBetterActivities: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar BetterActivities (actividades mejoradas)",
+        description: "Muestra iconos de actividad en la lista de miembros, un carrusel de todas las actividades en perfiles y el panel de actividades de la cuenta.",
+        default: false
+    },
+    enableFollowUser: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar FollowUser (seguir a un usuario en voz)",
+        description: "Añade al menú contextual de usuario la opción de seguir a esa persona y entrar en su mismo canal de voz.",
+        default: false
+    },
+    enableNotifyUserChanges: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar NotifyUserChanges (avisos de cambios de usuarios)",
+        description: "Vigila los cambios de estado, voz, perfil, apodo y actividad de las personas que elijas y muestra notificaciones e historial.",
+        default: false
+    },
+    enableChannelTabs: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar ChannelTabs (pestañas de canales)",
+        description: "Añade una barra de pestañas para cambiar rápidamente entre canales y mensajes directos.",
+        default: false
+    },
+    enableHotkeyNav: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar HotkeyNav (navegación por atajos)",
+        description: "Permite saltar a notificaciones, mensajes directos, servidores y canales con atajos de teclado y pistas visuales.",
+        default: false
+    },
+    enableMinimalCallBar: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar MinimalCallBar (barra de llamada compacta)",
+        description: "Sustituye el panel grande de llamadas por una barra compacta para llamadas privadas y canales de voz de servidores.",
+        default: false
+    },
+    enableBetterBlockIgnore: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar BetterBlockIgnore (bloqueo e ignorados más completos)",
+        description: "Oculta de forma más completa los mensajes, respuestas, menciones y reacciones de usuarios bloqueados o ignorados.",
+        default: false
+    },
+    enableCompactDMBar: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar CompactDMBar (barra de MD compacta)",
+        description: "Permite alternar la barra lateral de Inicio/Mensajes directos entre el diseño normal y una barra compacta solo con iconos.",
+        default: false
+    },
+    enableEntranceSounds: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar EntranceSounds (sonidos de entrada)",
+        description: "Desbloquea el selector nativo de sonidos de entrada de Discord y reproduce sonidos entre servidores a través de la voz.",
+        default: false
+    },
+    enableAntiRickroll: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar AntiRickroll (aviso de enlaces engañosos)",
+        description: "Muestra un aviso en los mensajes que contienen enlaces de Rickroll conocidos, enmascarados o añadidos por ti.",
+        default: false
+    },
+
+    // ─── FakeDeafen ──────────────────────────────────────────────────────
+    fakeMute: {
+        type: OptionType.BOOLEAN,
+        displayName: "FakeDeafen: simular silencio",
+        description: "Aparece como silenciado ante los demás cuando la sordera simulada está activada.",
+        default: true
+    },
+    fakeDeafen: {
+        type: OptionType.BOOLEAN,
+        displayName: "FakeDeafen: simular sordera",
+        description: "Aparece como sordo ante los demás cuando la sordera simulada está activada.",
+        default: true
+    },
+    showButton: {
+        type: OptionType.BOOLEAN,
+        displayName: "FakeDeafen: mostrar botón",
+        description: "Muestra el botón de sordera simulada en la zona de la cuenta.",
+        default: true
+    },
+    enableKeybind: {
+        type: OptionType.BOOLEAN,
+        displayName: "FakeDeafen: usar atajo Ctrl+Mayús+Q",
+        description: "Activa el atajo Ctrl+Mayús+Q para alternar la sordera simulada.",
+        default: true
+    },
+
+    // ─── VoiceChatUtilities ──────────────────────────────────────────────
+    waitAfter: {
+        type: OptionType.SLIDER,
+        displayName: "VoiceChatUtilities: acciones antes de esperar",
+        description: "Número de acciones de API que se realizan antes de hacer una pausa para evitar límites de velocidad.",
+        default: 5,
+        markers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+        stickToMarkers: true
+    },
+    waitSeconds: {
+        type: OptionType.SLIDER,
+        displayName: "VoiceChatUtilities: espera entre pausas (s)",
+        description: "Tiempo en segundos que se espera entre cada grupo de acciones.",
+        default: 2,
+        markers: [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10],
+        stickToMarkers: false
+    },
+
+    // ─── BetterActivities ────────────────────────────────────────────────
+    memberList: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterActivities: iconos en la lista de miembros",
+        description: "Muestra iconos de actividad en la lista de miembros.",
+        default: true
+    },
+    betterActivitiesIconSize: {
+        type: OptionType.SLIDER,
+        displayName: "BetterActivities: tamaño de iconos",
+        description: "Tamaño en píxeles de los iconos de actividad.",
+        markers: [10, 15, 20],
+        default: 15,
+        stickToMarkers: false
+    },
+    specialFirst: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterActivities: destacar Spotify y Twitch",
+        description: "Muestra primero las actividades especiales (Spotify y Twitch).",
+        default: true
+    },
+    renderGifs: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterActivities: permitir GIF",
+        description: "Permite renderizar GIF como iconos de actividad.",
+        default: true
+    },
+    removeGameActivityStatus: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterActivities: ocultar estado de actividad de juego",
+        description: "Elimina el icono y el estado de actividad de juego del perfil. Puede requerir reiniciar Discord.",
+        default: false
+    },
+    userPopout: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterActivities: todas las actividades en el perfil",
+        description: "Muestra todas las actividades en el perfil emergente y en la barra lateral del perfil. Puede requerir reiniciar Discord.",
+        default: true
+    },
+    hideTooltip: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterActivities: ocultar actividades en tooltips",
+        description: "Oculta las actividades en varios lugares cuando el tooltip ya está desactivado.",
+        default: true
+    },
+    allActivitiesStyle: {
+        type: OptionType.SELECT,
+        displayName: "BetterActivities: estilo de todas las actividades",
+        description: "Cómo mostrar todas las actividades en el perfil.",
+        options: [
+            { label: "Carrusel", value: "carousel", default: true },
+            { label: "Lista", value: "list" }
+        ]
+    },
+
+    // ─── FollowUser ──────────────────────────────────────────────────────
+    executeOnFollow: {
+        type: OptionType.BOOLEAN,
+        displayName: "FollowUser: entrar al canal al seguir",
+        description: "Hace que entres en el mismo canal de voz en cuanto empiezas a seguir a un usuario.",
+        default: true
+    },
+    onlyManualTrigger: {
+        type: OptionType.BOOLEAN,
+        displayName: "FollowUser: solo activar manualmente",
+        description: "Solo sigue al usuario cuando pulsas el indicador, sin reaccionar automáticamente a sus cambios de voz.",
+        default: false
+    },
+    followLeave: {
+        type: OptionType.BOOLEAN,
+        displayName: "FollowUser: salir cuando el usuario salga",
+        description: "También te desconecta del canal de voz cuando el usuario seguido se va.",
+        default: false
+    },
+    autoMoveBack: {
+        type: OptionType.BOOLEAN,
+        displayName: "FollowUser: volver si te mueven",
+        description: "Vuelve automáticamente al canal de voz del usuario seguido si te mueven a otro.",
+        default: false
+    },
+    followUserId: {
+        type: OptionType.STRING,
+        displayName: "FollowUser: ID del usuario seguido",
+        description: "ID del usuario seguido. Se gestiona desde el menú contextual y el indicador.",
+        default: "",
+        hidden: true
+    },
+    channelFull: {
+        type: OptionType.BOOLEAN,
+        displayName: "FollowUser: esperar si el canal está lleno",
+        description: "Intenta moverte al canal cuando vuelve a haber sitio.",
+        default: true
+    },
+
+    // ─── NotifyUserChanges ───────────────────────────────────────────────
+    accounts: {
+        type: OptionType.CUSTOM,
+        displayName: "NotifyUserChanges: cuentas vigiladas",
+        description: "Datos internos de las personas vigiladas y su historial.",
+        default: {} as Record<string, unknown>,
+        hidden: true
+    },
+    migrated: {
+        type: OptionType.CUSTOM,
+        displayName: "NotifyUserChanges: migración realizada",
+        description: "Marcador interno de migración de ajustes.",
+        default: false,
+        hidden: true
+    },
+    userIds: {
+        type: OptionType.CUSTOM,
+        displayName: "NotifyUserChanges: IDs heredados",
+        description: "Lista heredada de IDs de usuarios a migrar.",
+        default: "",
+        hidden: true
+    },
+    notifyStatus: {
+        type: OptionType.CUSTOM,
+        displayName: "NotifyUserChanges: avisar de estado heredado",
+        description: "Valor inicial para avisos de estado al migrar.",
+        default: true,
+        hidden: true
+    },
+    notifyVoice: {
+        type: OptionType.CUSTOM,
+        displayName: "NotifyUserChanges: avisar de voz heredado",
+        description: "Valor inicial para avisos de voz al migrar.",
+        default: false,
+        hidden: true
+    },
+
+    // ─── ChannelTabs ─────────────────────────────────────────────────────
+    tabBarPosition: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: posición de la barra",
+        description: "Coloca la barra de pestañas arriba o abajo del área de contenido.",
+        options: [
+            { label: "Arriba", value: "top", default: true },
+            { label: "Abajo", value: "bottom" }
+        ]
+    },
+    showServerIcon: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: mostrar icono del servidor o usuario",
+        description: "Muestra el icono del servidor o del usuario en las etiquetas de pestaña.",
+        default: true
+    },
+    autoOpenDMs: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: abrir mensajes directos nuevos",
+        description: "Abre automáticamente pestañas para mensajes directos nuevos en segundo plano.",
+        default: false
+    },
+    autoOpenMentions: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: abrir menciones nuevas",
+        description: "Abre automáticamente pestañas para menciones en segundo plano.",
+        default: false
+    },
+    restoreTabs: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: restaurar pestañas",
+        description: "Restaura las pestañas al reiniciar Discord.",
+        default: true
+    },
+    tabOverflowMode: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: modo de desbordamiento",
+        description: "Cómo gestionar demasiadas pestañas.",
+        options: [
+            { label: "Desplazamiento", value: "scroll", default: true },
+            { label: "Comprimir", value: "compress" },
+            { label: "Menú desplegable", value: "dropdown" }
+        ]
+    },
+    fontSize: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: tamaño de fuente (px)",
+        description: "Tamaño de fuente de las pestañas en píxeles.",
+        default: 12
+    },
+    tabHeight: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: altura de pestaña (px)",
+        description: "Altura de las pestañas en píxeles.",
+        default: 26
+    },
+    iconSize: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: tamaño de icono (px)",
+        description: "Tamaño de los iconos de pestaña en píxeles.",
+        default: 16
+    },
+    tabGap: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: separación entre pestañas (px)",
+        description: "Espacio horizontal entre pestañas en píxeles.",
+        default: 2
+    },
+    tabPadding: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: relleno horizontal (px)",
+        description: "Relleno horizontal de cada pestaña en píxeles.",
+        default: 8
+    },
+    tabRadius: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: radio de esquinas (px)",
+        description: "Radio de las esquinas de las pestañas en píxeles.",
+        default: 4
+    },
+    bottomMargin: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: margen inferior (px)",
+        description: "Separación debajo de la barra de pestañas en píxeles.",
+        default: 4
+    },
+    animationSpeed: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: velocidad de animación (ms)",
+        description: "Velocidad de animación en milisegundos (0 la desactiva).",
+        default: 150
+    },
+    tabMaxWidth: {
+        type: OptionType.NUMBER,
+        displayName: "ChannelTabs: anchura máxima (px)",
+        description: "Anchura máxima de cada pestaña en píxeles (0 = sin límite).",
+        default: 0
+    },
+    closeButtonVisibility: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: botón de cerrar",
+        description: "Cuándo mostrar el botón de cerrar de la pestaña.",
+        options: [
+            { label: "Siempre", value: "always", default: true },
+            { label: "Al pasar el cursor", value: "hover" },
+            { label: "Nunca", value: "never" }
+        ]
+    },
+    activeTabStyle: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: estilo de pestaña activa",
+        description: "Aspecto visual de la pestaña activa.",
+        options: [
+            { label: "Fondo sólido", value: "solid", default: true },
+            { label: "Subrayado inferior", value: "underline" },
+            { label: "Forma de píldora", value: "pill" }
+        ]
+    },
+    doubleClickAction: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: acción al hacer doble clic",
+        description: "Qué hace un doble clic sobre una pestaña.",
+        options: [
+            { label: "Fijar o desfijar", value: "pin", default: true },
+            { label: "Cerrar pestaña", value: "close" },
+            { label: "Ninguna", value: "none" }
+        ]
+    },
+    contextMenuMode: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: posición en menú contextual",
+        description: "Dónde colocar las acciones de pestañas en el menú contextual.",
+        options: [
+            { label: "Arriba (sobre las opciones de Discord)", value: "top" },
+            { label: "Abajo (bajo las opciones de Discord)", value: "bottom" },
+            { label: "Híbrido (por acción)", value: "hybrid", default: true }
+        ]
+    },
+    tabActionConfigs: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: configuración de acciones",
+        description: "Posiciones por acción del menú contextual (JSON interno).",
+        default: "",
+        hidden: true
+    },
+    tabsSubmenuPosition: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: posición del submenú",
+        description: "Posición del submenú de pestañas cuando las acciones están ocultas.",
+        options: [
+            { label: "Encima de las opciones de Discord", value: "above" },
+            { label: "Debajo de las opciones de Discord", value: "below", default: true }
+        ]
+    },
+    pinIconOpacity: {
+        type: OptionType.SLIDER,
+        displayName: "ChannelTabs: opacidad del icono de fijar",
+        description: "Opacidad del icono de fijar (0 = oculto, 1 = totalmente visible).",
+        default: 0.4,
+        markers: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+        stickToMarkers: false
+    },
+    closeIconOpacity: {
+        type: OptionType.SLIDER,
+        displayName: "ChannelTabs: opacidad del botón de cerrar",
+        description: "Opacidad del botón de cerrar (0 = oculto, 1 = totalmente visible).",
+        default: 0,
+        markers: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+        stickToMarkers: false
+    },
+    maxGroupIcons: {
+        type: OptionType.SLIDER,
+        displayName: "ChannelTabs: iconos máximos de grupo",
+        description: "Número máximo de iconos hijos mostrados en una ficha de grupo contraída.",
+        default: 3,
+        markers: [1, 2, 3, 4, 5, 6, 7, 8],
+        stickToMarkers: true
+    },
+    groupChipStyle: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: estilo de ficha de grupo",
+        description: "Aspecto de la ficha de grupo contraída.",
+        options: [
+            { label: "Compacta (nombre + iconos)", value: "compact", default: true },
+            { label: "Minimalista (solo nombre)", value: "minimal" }
+        ]
+    },
+    emptyGroupBehavior: {
+        type: OptionType.SELECT,
+        displayName: "ChannelTabs: grupos vacíos",
+        description: "Qué ocurre cuando se quita la última pestaña de un grupo.",
+        options: [
+            { label: "Disolver el grupo", value: "dissolve", default: true },
+            { label: "Mantener el grupo vacío", value: "keep" }
+        ]
+    },
+    savedTabs: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: pestañas guardadas",
+        description: "Pestañas guardadas (interno).",
+        default: "",
+        hidden: true
+    },
+    keybind_nextTab: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de pestaña siguiente",
+        description: "Atajo para ir a la pestaña siguiente.",
+        default: "ctrl+Tab"
+    },
+    keybind_nextTab_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de pestaña siguiente",
+        description: "Activa el atajo para ir a la pestaña siguiente.",
+        default: true
+    },
+    keybind_prevTab: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de pestaña anterior",
+        description: "Atajo para ir a la pestaña anterior.",
+        default: "ctrl+shift+Tab"
+    },
+    keybind_prevTab_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de pestaña anterior",
+        description: "Activa el atajo para ir a la pestaña anterior.",
+        default: true
+    },
+    keybind_closeTab: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de cerrar pestaña",
+        description: "Atajo para cerrar la pestaña activa.",
+        default: "ctrl+KeyW"
+    },
+    keybind_closeTab_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de cerrar pestaña",
+        description: "Activa el atajo para cerrar la pestaña activa.",
+        default: true
+    },
+    keybind_nextTabBracket: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de pestaña siguiente (corchete)",
+        description: "Atajo alternativo para ir a la pestaña siguiente.",
+        default: "ctrl+shift+BracketRight"
+    },
+    keybind_nextTabBracket_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de pestaña siguiente (corchete)",
+        description: "Activa el atajo alternativo para ir a la pestaña siguiente.",
+        default: false
+    },
+    keybind_prevTabBracket: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de pestaña anterior (corchete)",
+        description: "Atajo alternativo para ir a la pestaña anterior.",
+        default: "ctrl+shift+BracketLeft"
+    },
+    keybind_prevTabBracket_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de pestaña anterior (corchete)",
+        description: "Activa el atajo alternativo para ir a la pestaña anterior.",
+        default: false
+    },
+    keybind_tabByNumber: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de pestaña por número",
+        description: "Atajo para activar una pestaña por número (1-9).",
+        default: "ctrl+shift"
+    },
+    keybind_tabByNumber_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de pestaña por número",
+        description: "Activa los atajos para activar pestañas por número.",
+        default: false
+    },
+    keybind_groupTabs: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de agrupar pestañas",
+        description: "Atajo para agrupar las pestañas seleccionadas.",
+        default: "ctrl+KeyG"
+    },
+    keybind_groupTabs_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de agrupar pestañas",
+        description: "Activa el atajo para agrupar pestañas.",
+        default: true
+    },
+    keybind_ungroupTabs: {
+        type: OptionType.STRING,
+        displayName: "ChannelTabs: atajo de desagrupar pestañas",
+        description: "Atajo para deshacer el grupo de pestañas seleccionado.",
+        default: "ctrl+shift+KeyG"
+    },
+    keybind_ungroupTabs_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "ChannelTabs: activar atajo de desagrupar pestañas",
+        description: "Activa el atajo para desagrupar pestañas.",
+        default: true
+    },
+
+    // ─── HotkeyNav ───────────────────────────────────────────────────────
+    keybind_notificationLayer: {
+        type: OptionType.STRING,
+        displayName: "HotkeyNav: modificadores de notificaciones",
+        description: "Teclas modificadoras para saltar a notificaciones (por ejemplo, alt o ctrl+alt).",
+        default: "ctrl+alt"
+    },
+    keybind_dmPositionalLayer: {
+        type: OptionType.STRING,
+        displayName: "HotkeyNav: modificadores de mensajes directos",
+        description: "Teclas modificadoras para saltar a un mensaje directo por posición.",
+        default: "alt"
+    },
+    keybind_serverPositionalLayer: {
+        type: OptionType.STRING,
+        displayName: "HotkeyNav: modificadores de servidores",
+        description: "Teclas modificadoras para saltar a un servidor por posición.",
+        default: "alt+shift"
+    },
+    keybind_notificationLayer_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: activar atajos de notificaciones",
+        description: "Activa los atajos para saltar a notificaciones.",
+        default: true
+    },
+    keybind_dmPositionalLayer_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: activar atajos de mensajes directos",
+        description: "Activa los atajos posicionales de mensajes directos.",
+        default: true
+    },
+    keybind_serverPositionalLayer_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: activar atajos de servidores",
+        description: "Activa los atajos posicionales de servidores.",
+        default: true
+    },
+    trackDms: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: seguir mensajes directos sin leer",
+        description: "Incluye los mensajes directos sin leer en la capa de notificaciones.",
+        default: true
+    },
+    trackMentions: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: seguir menciones",
+        description: "Incluye las menciones en la capa de notificaciones.",
+        default: true
+    },
+    trackRolePings: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: seguir pings de rol",
+        description: "Incluye los pings de rol en la capa de notificaciones (agrupados con menciones).",
+        default: true
+    },
+    trackEveryone: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: seguir @everyone y @here",
+        description: "Incluye @everyone y @here en la capa de notificaciones (agrupados con menciones).",
+        default: true
+    },
+    priorityOrder: {
+        type: OptionType.STRING,
+        displayName: "HotkeyNav: prioridad de notificaciones",
+        description: "Orden de prioridad separado por comas: dm, mention, role, everyone.",
+        default: "dm,mention,role,everyone"
+    },
+    keybind_channelNav_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: activar atajos de canales",
+        description: "Activa los atajos para navegar de categoría a canal.",
+        default: true
+    },
+    keybind_channelNav: {
+        type: OptionType.STRING,
+        displayName: "HotkeyNav: modificadores de canales",
+        description: "Teclas modificadoras para navegar por canales.",
+        default: "ctrl"
+    },
+    channelNavMode: {
+        type: OptionType.SELECT,
+        displayName: "HotkeyNav: modo de navegación de canales",
+        description: "Cómo elegir categoría y canal.",
+        options: [
+            { label: "Con estado: entra en la categoría y luego elige canal", value: "stateful", default: true },
+            { label: "Acorde: secuencia rápida de dos teclas", value: "chord" }
+        ]
+    },
+    channelTimeout: {
+        type: OptionType.NUMBER,
+        displayName: "HotkeyNav: tiempo de espera (ms)",
+        description: "Tiempo de espera en milisegundos para el estado de categoría o el acorde.",
+        default: 3000
+    },
+    includeCollapsedCategories: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: incluir categorías contraídas",
+        description: "Incluye los canales de categorías contraídas.",
+        default: true
+    },
+    treatFavoritesAsCategory: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: favoritos como categoría",
+        description: "Trata los canales fijados o favoritos como una categoría propia (Ctrl+1).",
+        default: true
+    },
+    alwaysShowHints: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: mostrar pistas siempre",
+        description: "Muestra siempre las pistas de teclas, incluso cuando no hay notificaciones.",
+        default: true
+    },
+    showHintsOnModHold: {
+        type: OptionType.BOOLEAN,
+        displayName: "HotkeyNav: pistas al mantener modificadores",
+        description: "Muestra las pistas relevantes al mantener una tecla modificadora cuando «mostrar siempre» está desactivado.",
+        default: true
+    },
+    keycapSide: {
+        type: OptionType.SELECT,
+        displayName: "HotkeyNav: lado de las pistas",
+        description: "A qué lado del avatar se muestran las pistas de teclas.",
+        options: [
+            { label: "Izquierda", value: "left", default: true },
+            { label: "Derecha", value: "right" }
+        ]
+    },
+    keycapStyle: {
+        type: OptionType.SELECT,
+        displayName: "HotkeyNav: estilo de las pistas",
+        description: "Estilo visual de las pistas de teclas.",
+        options: [
+            { label: "Contorno", value: "outlined", default: true },
+            { label: "Relleno", value: "filled" },
+            { label: "Minimalista", value: "minimal" }
+        ]
+    },
+    keycapSize: {
+        type: OptionType.NUMBER,
+        displayName: "HotkeyNav: tamaño de las pistas (px)",
+        description: "Tamaño de las pistas de teclas en píxeles.",
+        default: 18
+    },
+    hintOpacity: {
+        type: OptionType.NUMBER,
+        displayName: "HotkeyNav: opacidad de las pistas",
+        description: "Opacidad de las pistas de teclas (0,1 a 1,0).",
+        default: 1.0
+    },
+
+    // ─── MinimalCallBar ──────────────────────────────────────────────────
+    displayMode: {
+        type: OptionType.SELECT,
+        displayName: "MinimalCallBar: modo de visualización",
+        description: "Dónde aparece la barra de llamada compacta (se puede cambiar con un atajo).",
+        options: [
+            { label: "Franja integrada (bajo las pestañas)", value: "strip", default: true },
+            { label: "Integrada en las pestañas", value: "tab" },
+            { label: "Franja inferior (sobre la entrada de texto)", value: "bottom" }
+        ]
+    },
+    showMic: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: mostrar micrófono",
+        description: "Muestra el botón para activar o desactivar el micrófono.",
+        default: true
+    },
+    showDeafen: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: mostrar auriculares",
+        description: "Muestra el botón para ensordecer o recuperar el audio.",
+        default: true
+    },
+    showCamera: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: mostrar cámara",
+        description: "Muestra el botón de la cámara.",
+        default: true
+    },
+    showScreenshare: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: mostrar compartir pantalla",
+        description: "Muestra el botón de compartir pantalla.",
+        default: true
+    },
+    showOverflow: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: mostrar menú adicional",
+        description: "Muestra el botón del menú de opciones adicionales.",
+        default: true
+    },
+    responsiveAvatars: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: avatares adaptativos",
+        description: "Muestra tantos avatares como quepan en la barra e ignora el máximo configurado.",
+        default: true
+    },
+    maxVisibleAvatars: {
+        type: OptionType.NUMBER,
+        displayName: "MinimalCallBar: máximo de avatares",
+        description: "Número máximo de avatares antes de mostrar el contador +N cuando los adaptativos están desactivados.",
+        default: 3
+    },
+    tooltipUsers: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: usuarios en tooltip",
+        description: "Muestra la lista de usuarios al pasar el cursor por la barra.",
+        default: true
+    },
+    tooltipDuration: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: duración en tooltip",
+        description: "Muestra la duración de la llamada al pasar el cursor por la barra.",
+        default: true
+    },
+    tooltipChannel: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: canal en tooltip",
+        description: "Muestra la información del canal al pasar el cursor por la barra.",
+        default: true
+    },
+    hoverDelay: {
+        type: OptionType.NUMBER,
+        displayName: "MinimalCallBar: retraso del tooltip (ms)",
+        description: "Milisegundos de espera antes de mostrar el tooltip.",
+        default: 300
+    },
+    clickAction: {
+        type: OptionType.SELECT,
+        displayName: "MinimalCallBar: acción al clic",
+        description: "Qué hace pulsar la barra.",
+        options: [
+            { label: "Alternar panel completo", value: "toggleOverlay", default: true },
+            { label: "Ir a la llamada", value: "navigate" }
+        ]
+    },
+    expandWhenViewing: {
+        type: OptionType.SELECT,
+        displayName: "MinimalCallBar: expandir al ver el canal",
+        description: "Muestra el panel completo mientras estás viendo el propio canal de la llamada.",
+        options: [
+            { label: "Solo canales de voz de servidor", value: "guild", default: true },
+            { label: "Nunca (siempre compacta)", value: "never" },
+            { label: "Siempre (también llamadas privadas)", value: "always" }
+        ]
+    },
+    showVoiceTextChat: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: mostrar chat de texto del canal de voz",
+        description: "Muestra el chat de texto del canal de voz en lugar de una página vacía cuando la vista de llamada está contraída.",
+        default: true
+    },
+    keepBarWhenExpanded: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: mantener barra al expandir",
+        description: "Mantiene visible la barra compacta mientras se muestra la vista completa de la llamada.",
+        default: false
+    },
+    keybind_cycleMode: {
+        type: OptionType.STRING,
+        displayName: "MinimalCallBar: atajo de cambiar modo",
+        description: "Atajo para cambiar el modo de visualización.",
+        default: "ctrl+shift+KeyM"
+    },
+    keybind_cycleMode_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: activar atajo de cambiar modo",
+        description: "Activa el atajo para cambiar el modo de visualización.",
+        default: true
+    },
+    keybind_expandCollapse: {
+        type: OptionType.STRING,
+        displayName: "MinimalCallBar: atajo de expandir o contraer",
+        description: "Atajo para expandir o contraer la llamada.",
+        default: ""
+    },
+    keybind_expandCollapse_enabled: {
+        type: OptionType.BOOLEAN,
+        displayName: "MinimalCallBar: activar atajo de expandir o contraer",
+        description: "Activa el atajo para expandir o contraer la llamada.",
+        default: false
+    },
+
+    // ─── BetterBlockIgnore ───────────────────────────────────────────────
+    hideBlockedMessages: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterBlockIgnore: ocultar grupos bloqueados",
+        description: "Oculta los grupos de mensajes bloqueados en lugar de mostrar el marcador contraído de Discord.",
+        default: true
+    },
+    ignoreMessages: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterBlockIgnore: ignorar mensajes entrantes",
+        description: "Descarta por completo los mensajes entrantes escritos por usuarios bloqueados o ignorados.",
+        default: false
+    },
+    applyToIgnoredUsers: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterBlockIgnore: aplicar a ignorados",
+        description: "Aplica también los filtros a usuarios ignorados.",
+        default: true
+    },
+    hideReactionsFromBlockedUsers: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterBlockIgnore: ocultar reacciones",
+        description: "Oculta las reacciones nuevas y a los usuarios bloqueados o ignorados en la lista de reacciones.",
+        default: true
+    },
+    hideRepliesToBlockedUsers: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterBlockIgnore: ocultar respuestas",
+        description: "Oculta las respuestas directas a mensajes de usuarios bloqueados o ignorados.",
+        default: true
+    },
+    hideMentionsOfBlockedUsers: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterBlockIgnore: ocultar menciones",
+        description: "Oculta los mensajes que mencionan a usuarios bloqueados o ignorados.",
+        default: true
+    },
+    hideSidebarMembers: {
+        type: OptionType.BOOLEAN,
+        displayName: "BetterBlockIgnore: ocultar miembros de la lista",
+        description: "Quita a los usuarios bloqueados o ignorados de la lista de miembros del canal.",
+        default: true
+    },
+
+    // ─── CompactDMBar ────────────────────────────────────────────────────
+    compactMode: {
+        type: OptionType.BOOLEAN,
+        displayName: "CompactDMBar: modo compacto",
+        description: "Recuerda si la barra lateral de mensajes directos está compacta o con anchura normal.",
+        default: true,
+        hidden: true
+    },
+    homeWidth: {
+        type: OptionType.NUMBER,
+        displayName: "CompactDMBar: anchura de Inicio",
+        description: "Recuerda la anchura de la barra lateral de Inicio/Friends por separado.",
+        default: 0,
+        hidden: true
+    },
+    guildWidth: {
+        type: OptionType.NUMBER,
+        displayName: "CompactDMBar: anchura de servidor",
+        description: "Recuerda la anchura de la barra lateral de canales de servidor por separado.",
+        default: 0,
+        hidden: true
+    },
+
+    // ─── AntiRickroll ────────────────────────────────────────────────────
+    customLinks: {
+        type: OptionType.STRING,
+        displayName: "AntiRickroll: enlaces personalizados",
+        description: "Enlaces adicionales que se comprobarán como Rickroll, separados por comas.",
+        default: ""
+    },
+    customVideoIds: {
+        type: OptionType.STRING,
+        displayName: "AntiRickroll: vídeos personalizados",
+        description: "IDs de vídeos de YouTube que se comprobarán como Rickroll, separados por comas.",
+        default: ""
     }
 });
+
+// Propaga todos los cambios de ajustes a los módulos y a la activación general.
+for (const [key, definition] of Object.entries(baseSettings.def)) {
+    const configurable = definition as { onChange?: (value: unknown) => void; };
+    const original = configurable.onChange;
+    configurable.onChange = (value: unknown) => {
+        original?.(value);
+        notifySettingChange(key, value);
+    };
+}
+
+export const settings = baseSettings;

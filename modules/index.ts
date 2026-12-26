@@ -7,10 +7,23 @@
 import { isPluginEnabled } from "@api/PluginManager";
 import { Logger } from "@utils/Logger";
 
+import { isCordySettingTrue } from "./compartido/settingsAdapter";
+import { antiRickrollModule } from "./antiRickroll";
+import { betterActivitiesModule } from "./betterActivities";
+import { betterBlockIgnoreModule } from "./betterBlockIgnore";
+import { channelTabsModule } from "./channelTabs";
+import { compactDMBarModule } from "./compactDMBar";
 import { deviceIndicatorModule } from "./deviceIndicator";
+import { entranceSoundsModule } from "./entranceSounds";
+import { fakeDeafenModule } from "./fakeDeafen";
+import { followUserModule } from "./followUser";
+import { hotkeyNavModule } from "./hotkeyNav";
+import { minimalCallBarModule } from "./minimalCallBar";
+import { notifyUserChangesModule } from "./notifyUserChanges";
 import { questsModule } from "./quests";
 import { onModuleSettingsChange } from "./settingsHooks";
 import type { CompatibilitySeverity, CordyModule, ModuleConflict } from "./types";
+import { voiceChatUtilitiesModule } from "./voiceChatUtilities";
 
 const logger = new Logger("Cordy.Modules");
 
@@ -20,14 +33,28 @@ const logger = new Logger("Cordy.Modules");
  */
 export const modules: CordyModule[] = [
     questsModule,
-    deviceIndicatorModule
+    deviceIndicatorModule,
+    fakeDeafenModule,
+    voiceChatUtilitiesModule,
+    betterActivitiesModule,
+    followUserModule,
+    notifyUserChangesModule,
+    channelTabsModule,
+    hotkeyNavModule,
+    minimalCallBarModule,
+    betterBlockIgnoreModule,
+    compactDMBarModule,
+    entranceSoundsModule,
+    antiRickrollModule
 ];
 
 const runningModules = new Set<string>();
 let modulesStarted = false;
 
 export function isModuleEnabled(module: CordyModule): boolean {
-    return module.isEnabled ? module.isEnabled() : true;
+    if (module.isEnabled) return module.isEnabled();
+    if (module.settingKey) return isCordySettingTrue(module.settingKey);
+    return true;
 }
 
 export function isModuleRunning(moduleId: string): boolean {
@@ -96,7 +123,7 @@ export function getActiveConflicts(): ActiveConflict[] {
 
     for (const module of modules) {
         for (const conflict of module.conflicts ?? []) {
-            if (!isConflictActive(conflict)) continue;
+            if (!isConflictActive(conflict, module.id)) continue;
             conflicts.push({
                 moduleId: module.id,
                 moduleName: module.name,
@@ -112,13 +139,21 @@ export function getActiveConflicts(): ActiveConflict[] {
     return conflicts.sort((left, right) => severityRank(left.severity) - severityRank(right.severity));
 }
 
-function isConflictActive(conflict: ModuleConflict): boolean {
+function isConflictActive(conflict: ModuleConflict, moduleId: string): boolean {
     try {
-        if (!isPluginEnabled(conflict.plugin)) return false;
+        if (isPluginEnabled(conflict.plugin)) {
+            return conflict.check ? conflict.check() : true;
+        }
+    } catch { }
+
+    const target = conflict.plugin.toLowerCase();
+    const otherModule = modules.find(entry =>
+        entry.id !== moduleId && (entry.id.toLowerCase() === target || entry.name.toLowerCase() === target)
+    );
+    if (otherModule && isModuleEnabled(otherModule)) {
         return conflict.check ? conflict.check() : true;
-    } catch {
-        return false;
     }
+    return false;
 }
 
 function severityRank(severity: CompatibilitySeverity): number {
