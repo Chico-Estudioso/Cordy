@@ -6,6 +6,13 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 Sin cambios pendientes de publicar.
 
+## [v0.5.1] - 2026-12-27
+
+### Cambios
+
+- El módulo **Dictado por voz** ahora viene **activado por defecto** (`enableDictado: true`). El botón de micrófono aparece en la barra del chat desde el inicio; el audio solo se graba y se envía al proveedor cuando se pulsa el botón y hay un proveedor configurado.
+- Actualizados el panel de ajustes y la documentación para reflejar la activación por defecto y el comportamiento de privacidad.
+
 ## [v0.5.0] - 2026-12-27
 
 ### Añadido
