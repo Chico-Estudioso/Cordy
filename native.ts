@@ -6,12 +6,25 @@
 
 import type { IpcMainInvokeEvent } from "electron";
 
+import {
+    DICTADO_MAX_AUDIO_BYTES,
+    DICTADO_MIME_EXTENSIONS,
+    describeTranscriptionError,
+    extractTranscriptionText,
+    normalizeDictadoLanguage,
+    normalizeDictadoPrompt,
+    resolveDictadoProvider,
+    type DictadoTranscriptionRequest,
+    type DictadoTranscriptionResponse
+} from "./modules/dictado/providers";
+
 const allowedOrigins = new Set([
     "https://discord.com",
     "https://canary.discord.com",
     "https://ptb.discord.com"
 ]);
 const requestTimeoutMs = 30_000;
+const dictadoTimeoutMs = 90_000;
 
 export interface DiscordSaysResponse {
     success: boolean;
@@ -140,5 +153,110 @@ export async function discordSaysAchievement(
         };
     } catch {
         return { success: false, error: "La petición a Discord Says falló o agotó el tiempo de espera." };
+    }
+}
+
+function dictadoFailure(error: string): DictadoTranscriptionResponse {
+    return { success: false, text: null, error };
+}
+
+function toAudioBytes(value: unknown): Uint8Array | null {
+    if (value instanceof Uint8Array) return value;
+    if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    if (value instanceof ArrayBuffer) return new Uint8Array(value);
+    return null;
+}
+
+/**
+ * Envía una grabación de voz al proveedor de transcripción elegido desde el
+ * proceso principal, evitando CSP/CORS y sin guardar el audio en disco.
+ * La clave de API solo se usa en la petición al proveedor y nunca se registra.
+ */
+export async function dictadoTranscribe(
+    event: IpcMainInvokeEvent,
+    request: DictadoTranscriptionRequest
+): Promise<DictadoTranscriptionResponse> {
+    if (!isTrustedSender(event)) {
+        return dictadoFailure("Origen de la petición no confiable.");
+    }
+    if (!request || typeof request !== "object") {
+        return dictadoFailure("La petición de dictado no es válida.");
+    }
+
+    const payload = request as Partial<DictadoTranscriptionRequest>;
+    const resolved = resolveDictadoProvider({
+        provider: payload.provider,
+        baseUrl: payload.baseUrl,
+        model: payload.model,
+        apiKey: payload.apiKey
+    });
+    if (!resolved.ok) return dictadoFailure(resolved.error);
+
+    const rawMimeType = typeof payload.mimeType === "string"
+        ? payload.mimeType.split(";")[0].trim().toLowerCase()
+        : "";
+    const extension = Object.prototype.hasOwnProperty.call(DICTADO_MIME_EXTENSIONS, rawMimeType)
+        ? DICTADO_MIME_EXTENSIONS[rawMimeType]
+        : undefined;
+    if (!extension) {
+        return dictadoFailure("El formato de audio no es compatible con el dictado.");
+    }
+
+    const audio = toAudioBytes(payload.audio);
+    if (!audio) {
+        return dictadoFailure("No se recibió audio para transcribir.");
+    }
+    if (audio.byteLength === 0) {
+        return dictadoFailure("La grabación está vacía.");
+    }
+    if (audio.byteLength > DICTADO_MAX_AUDIO_BYTES) {
+        return dictadoFailure("El audio es demasiado grande para transcribirlo (máximo 24 MB).");
+    }
+
+    const language = normalizeDictadoLanguage(payload.language);
+    const prompt = normalizeDictadoPrompt(payload.prompt);
+
+    try {
+        const fileBytes = new Uint8Array(audio.byteLength);
+        fileBytes.set(audio);
+
+        const form = new FormData();
+        form.append("file", new Blob([fileBytes], { type: rawMimeType }), `dictado.${extension}`);
+        form.append("model", resolved.model);
+        form.append("response_format", "json");
+        if (language) form.append("language", language);
+        if (prompt) form.append("prompt", prompt);
+
+        const headers: Record<string, string> = {
+            Accept: "application/json"
+        };
+        if (resolved.apiKey) {
+            headers.Authorization = `Bearer ${resolved.apiKey}`;
+        }
+
+        const response = await fetch(resolved.endpoint, {
+            method: "POST",
+            headers,
+            body: form,
+            redirect: "error",
+            signal: AbortSignal.timeout(dictadoTimeoutMs)
+        });
+
+        const raw = await response.text();
+        if (!response.ok) {
+            return dictadoFailure(describeTranscriptionError(response.status, raw));
+        }
+
+        const text = extractTranscriptionText(raw);
+        if (text === null) {
+            return dictadoFailure("El servicio de dictado respondió sin texto reconocible.");
+        }
+        return { success: true, text, error: null };
+    } catch (error) {
+        const name = (error as { name?: unknown; } | null)?.name;
+        if (name === "TimeoutError" || name === "AbortError") {
+            return dictadoFailure("El servicio de dictado tardó demasiado en responder. Inténtalo de nuevo.");
+        }
+        return dictadoFailure("No se pudo conectar con el servicio de dictado. Comprueba tu conexión, la URL y el proveedor.");
     }
 }

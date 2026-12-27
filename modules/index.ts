@@ -14,6 +14,7 @@ import { betterBlockIgnoreModule } from "./betterBlockIgnore";
 import { channelTabsModule } from "./channelTabs";
 import { compactDMBarModule } from "./compactDMBar";
 import { deviceIndicatorModule } from "./deviceIndicator";
+import { dictadoModule } from "./dictado";
 import { entranceSoundsModule } from "./entranceSounds";
 import { fakeDeafenModule } from "./fakeDeafen";
 import { followUserModule } from "./followUser";
@@ -36,6 +37,7 @@ export const modules: CordyModule[] = [
     questsModule,
     deviceIndicatorModule,
     personalizacionModule,
+    dictadoModule,
     fakeDeafenModule,
     voiceChatUtilitiesModule,
     betterActivitiesModule,

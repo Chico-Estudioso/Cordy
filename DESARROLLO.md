@@ -91,6 +91,23 @@ El ciclo normal es este:
 
 El CSS del panel y de las capas vive en `modules/personalizacion/style.css`; tras tocarlo ejecuta `pnpm fmt:check` y `pnpm build` como con cualquier otro cambio visual. Recuerda que el CSS propio se ejecuta tal cual y que las imágenes por URL se solicitan al servidor indicado.
 
+## Probar el módulo Dictado por voz
+
+**Dictado por voz** añade un botón a la barra del chat y usa el helper nativo `dictadoTranscribe` de `native.ts`, así que cualquier cambio en el módulo o en el helper necesita copiar y compilar:
+
+1. Ejecuta `./scripts/instalar.sh /ruta/a/Vencord` y, dentro de Vencord, `pnpm test:ts`, `pnpm lint`, `pnpm fmt:check` y `pnpm build`.
+2. Reinicia Discord por completo. Si el helper nativo no aparece, ejecuta `pnpm inject` y vuelve a reiniciar.
+3. Abre Ajustes → Vencord → Plugins → Cordy → **Dictado por voz**. Comprueba que empieza desactivado y que el panel muestra el estado del proveedor.
+4. Configura un proveedor:
+   - **OpenAI**: clave de `platform.openai.com/api-keys` y modelo vacío (`gpt-4o-mini-transcribe`) o `gpt-4o-transcribe`/`whisper-1`.
+   - **Groq**: clave de `console.groq.com/keys` y modelo vacío (`whisper-large-v3-turbo`).
+   - **Personalizado**: una URL como `http://127.0.0.1:8000/v1` (por ejemplo con whisper.cpp, faster-whisper o Speaches) y el modelo que espere el servidor. Solo se permite `http://` en localhost/127.0.0.1; el resto debe ser `https://`.
+5. Activa el módulo y entra en un chat. Debe aparecer el botón de micrófono junto a la caja de chat. Pulsa una vez, habla y pulsa otra vez: el botón pasa por grabar → transcribir y el texto aparece en la caja (modo **Insertar**) o se envía (modo **Enviar**). Prueba también a pulsar mientras prepara el micrófono para cancelar y a agotar la duración máxima para ver la parada automática.
+6. Comprueba los errores habituales: clave vacía o incorrecta, URL personalizada con `http://` remoto o con credenciales, formato de audio rechazado, grabación vacía, permiso de micrófono denegado y pérdida de conexión. Los mensajes deben ser claros y en español.
+7. Desactiva el módulo mientras grabas o transcribes: el botón debe desaparecer, el micrófono liberarse y no debe insertarse ningún texto pendiente. Al reactivarlo, el botón vuelve a aparecer sin recargar Discord.
+
+Para probar el helper sin claves reales puedes levantar un servidor local que responda en `POST /v1/audio/transcriptions` con `{"text":"hola"}` y usar el proveedor **Personalizado** apuntando a `http://127.0.0.1:<puerto>/v1`. La lógica de validación compartida vive en `modules/dictado/providers.ts` y el helper en `native.ts`; el renderer está en `modules/dictado/runtime.ts`.
+
 ## Publicar cambios en Cordy
 
 El flujo habitual es rama aparte, push, PR y merge:
