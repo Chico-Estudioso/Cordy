@@ -276,8 +276,8 @@ const baseSettings = definePluginSettings({
     enableDictado: {
         type: OptionType.BOOLEAN,
         displayName: "Activar módulo Dictado por voz",
-        description: "Añade un botón de micrófono a la barra del chat para grabar voz, transcribirla con un proveedor compatible con OpenAI y escribir el texto en el chat. Empieza desactivado porque envía el audio a un servicio externo (o a tu servidor local).",
-        default: false
+        description: "Añade un botón de micrófono a la barra del chat para grabar voz, transcribirla con un proveedor compatible con OpenAI y escribir el texto en el chat. Viene activado por defecto; el audio solo se envía al pulsar el botón con un proveedor configurado.",
+        default: true
     },
     dictadoProvider: {
         type: OptionType.SELECT,

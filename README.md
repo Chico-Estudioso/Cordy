@@ -1,6 +1,6 @@
 # Cordy
 
-Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, **Personalización**, para cambiar el icono de Inicio de Discord y los colores de la interfaz, **Dictado por voz**, para grabar voz desde un botón del chat y transcribirla con Whisper o GPT-4o Transcribe, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias, **Personalización** y **Dictado por voz** están **desactivadas por defecto**.
+Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, **Personalización**, para cambiar el icono de Inicio de Discord y los colores de la interfaz, **Dictado por voz**, para grabar voz desde un botón del chat y transcribirla con Whisper o GPT-4o Transcribe, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias y **Personalización** están **desactivadas por defecto**; **Dictado por voz** viene **activado por defecto**.
 
 > [!WARNING]
 > Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta (incluida la suspensión de acceso a Quests o el Account Standing). Cordy no garantiza que Discord no detecte estas peticiones ni que las recompensas se acrediten. Úsalo solo en tu propia cuenta y bajo tu responsabilidad.
@@ -9,7 +9,7 @@ Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). 
 
 ## Estado
 
-- Versión actual: **v0.5.0** (2026-12-27).
+- Versión actual: **v0.5.1** (2026-12-27).
 - Módulos incluidos: **Misiones** (`quests`), **Dispositivo** (`device-indicator`), **Personalización** (`personalizacion`), **Dictado por voz** (`dictado`) y las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`).
 - Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord y entre módulos propios.
 
@@ -95,7 +95,7 @@ La paleta y el CSS se inyectan en una etiqueta `<style id="cordy-personalizacion
 
 ## Módulo Dictado por voz
 
-El módulo **Dictado por voz** (`dictado`, ajuste `enableDictado`) viene **desactivado por defecto** y añade un botón de micrófono a la barra de cualquier chat. Púlsalo una vez para grabar con el micrófono de Discord y otra vez para detener la grabación, transcribirla y entregar el texto:
+El módulo **Dictado por voz** (`dictado`, ajuste `enableDictado`) viene **activado por defecto** y añade un botón de micrófono a la barra de cualquier chat. Púlsalo una vez para grabar con el micrófono de Discord y otra vez para detener la grabación, transcribirla y entregar el texto:
 
 - **Insertar en la caja de chat** (modo predeterminado): el texto aparece en la caja de chat para que lo revises, lo completes o lo envíes tú mismo.
 - **Enviar el mensaje directamente**: al terminar la transcripción se envía al canal actual.
@@ -212,7 +212,7 @@ Si la lista indica que no se pudo leer la tienda de misiones, abre la página de
 
 ## Configuración
 
-Los ajustes están en Ajustes → Vencord → Plugins → Cordy. Los valores por defecto son conservadores.
+Los ajustes están en Ajustes → Vencord → Plugins → Cordy. Los valores por defecto son conservadores, salvo **Dictado por voz**, que viene activado por defecto.
 
 | Ajuste | Por defecto | Rango / opciones | Descripción |
 | --- | --- | --- | --- |
@@ -272,11 +272,11 @@ Al elegir una paleta desde el panel también se guardan sus diez colores en las 
 
 ### Configuración del módulo Dictado por voz
 
-El módulo viene desactivado por defecto y no envía nada hasta que lo activas y pulsas el botón del chat. Se puede configurar desde su pestaña en Cordy o desde los ajustes del plugin.
+El módulo viene activado por defecto y no envía nada hasta que pulsas el botón del chat con un proveedor configurado. Se puede configurar desde su pestaña en Cordy o desde los ajustes del plugin.
 
 | Ajuste | Por defecto | Descripción |
 | --- | --- | --- |
-| `enableDictado` | Desactivado | Activa o desactiva el módulo y su botón de micrófono en la barra del chat; al desactivarlo se detiene cualquier grabación o transcripción en curso y se libera el micrófono. |
+| `enableDictado` | Activado | Activa o desactiva el módulo y su botón de micrófono en la barra del chat; al desactivarlo se detiene cualquier grabación o transcripción en curso y se libera el micrófono. |
 | `dictadoProvider` | `openai` | Proveedor: `openai`, `groq` o `custom` (servidor personalizado compatible con OpenAI). |
 | `dictadoApiKey` | Vacío | Clave de API del proveedor. Obligatoria para OpenAI y Groq; opcional para un servidor personalizado local. |
 | `dictadoModel` | Vacío | Modelo de transcripción. Vacío usa `gpt-4o-mini-transcribe` en OpenAI y `whisper-large-v3-turbo` en Groq; en `custom` es obligatorio indicarlo. |
