@@ -20,6 +20,7 @@ import { followUserModule } from "./followUser";
 import { hotkeyNavModule } from "./hotkeyNav";
 import { minimalCallBarModule } from "./minimalCallBar";
 import { notifyUserChangesModule } from "./notifyUserChanges";
+import { personalizacionModule } from "./personalizacion";
 import { questsModule } from "./quests";
 import { onModuleSettingsChange } from "./settingsHooks";
 import type { CompatibilitySeverity, CordyModule, ModuleConflict } from "./types";
@@ -34,6 +35,7 @@ const logger = new Logger("Cordy.Modules");
 export const modules: CordyModule[] = [
     questsModule,
     deviceIndicatorModule,
+    personalizacionModule,
     fakeDeafenModule,
     voiceChatUtilitiesModule,
     betterActivitiesModule,

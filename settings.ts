@@ -33,6 +33,243 @@ const baseSettings = definePluginSettings({
             { label: "Icono y texto", value: "both" }
         ]
     },
+    enablePersonalizacion: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar módulo Personalización",
+        description: "Personaliza el icono de Inicio de Discord y los colores de la interfaz. Empieza desactivado para no alterar el aspecto original.",
+        default: false
+    },
+    iconTemplate: {
+        type: OptionType.SELECT,
+        displayName: "Personalización: plantilla del icono de Inicio",
+        description: "Sustituye el icono de la casa de la barra de servidores por una plantilla o imagen propia. «Original de Discord» conserva el icono nativo.",
+        options: [
+            { label: "Original de Discord", value: "original", default: true },
+            { label: "Corazón", value: "corazon" },
+            { label: "Estrella", value: "estrella" },
+            { label: "Luna", value: "luna" },
+            { label: "Rayo", value: "rayo" },
+            { label: "Corona", value: "corona" },
+            { label: "Gato", value: "gato" },
+            { label: "Fantasma", value: "fantasma" },
+            { label: "Cohete", value: "cohete" },
+            { label: "Calavera", value: "calavera" },
+            { label: "Imagen propia", value: "personalizado" }
+        ]
+    },
+    iconCustomImage: {
+        type: OptionType.STRING,
+        displayName: "Personalización: URL de la imagen propia",
+        description: "Dirección http(s) o data:image de la imagen usada cuando la plantilla es «Imagen propia». Se recomienda una imagen cuadrada con fondo transparente.",
+        default: ""
+    },
+    iconColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color del icono",
+        description: "Color hexadecimal (por ejemplo #ff7a59) para teñir el icono. Déjalo vacío para conservar el color original.",
+        default: ""
+    },
+    iconScale: {
+        type: OptionType.SLIDER,
+        displayName: "Personalización: escala del icono",
+        description: "Tamaño relativo del icono de Inicio (1 = tamaño original).",
+        markers: [0.6, 0.8, 1, 1.2, 1.4, 1.6],
+        default: 1,
+        stickToMarkers: false
+    },
+    iconGlow: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: brillo del icono",
+        description: "Añade un resplandor alrededor del icono. Desactivado por defecto.",
+        default: false
+    },
+    iconGlowColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color del brillo",
+        description: "Color hexadecimal del resplandor. Vacío para usar el color del icono o el acento de la paleta.",
+        default: ""
+    },
+    iconGlowStrength: {
+        type: OptionType.SLIDER,
+        displayName: "Personalización: intensidad del brillo (px)",
+        description: "Radio del resplandor del icono en píxeles.",
+        markers: [0, 5, 10, 15, 20, 25, 30, 35, 40],
+        default: 10,
+        stickToMarkers: false
+    },
+    iconAnimation: {
+        type: OptionType.SELECT,
+        displayName: "Personalización: animación del icono",
+        description: "Movimiento continuo aplicado al icono de Inicio.",
+        options: [
+            { label: "Sin animación", value: "none", default: true },
+            { label: "Pulso", value: "pulse" },
+            { label: "Flotar", value: "float" },
+            { label: "Vaivén", value: "wiggle" },
+            { label: "Rebote", value: "bounce" },
+            { label: "Girar", value: "spin" }
+        ]
+    },
+    iconOverlayCrown: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: capa corona",
+        description: "Dibuja una corona dorada sobre el icono de Inicio.",
+        default: false
+    },
+    iconOverlayCatEars: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: capa orejas de gato",
+        description: "Dibuja unas orejas de gato sobre el icono de Inicio.",
+        default: false
+    },
+    iconOverlayHalo: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: capa aureola",
+        description: "Dibuja una aureola sobre el icono de Inicio.",
+        default: false
+    },
+    iconOverlayGlasses: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: capa gafas",
+        description: "Dibuja unas gafas sobre el icono de Inicio.",
+        default: false
+    },
+    iconOverlayBlush: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: capa mejillas",
+        description: "Dibuja unas mejillas sonrojadas sobre el icono de Inicio.",
+        default: false
+    },
+    iconOverlaySparkles: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: capa destellos",
+        description: "Dibuja destellos alrededor del icono de Inicio.",
+        default: false
+    },
+    iconOverlayEmoji: {
+        type: OptionType.STRING,
+        displayName: "Personalización: emoji o símbolo extra",
+        description: "Hasta 12 caracteres (por ejemplo ✨, 👑 o 🎀) que se pintan como capa encima del icono. Vacío para no mostrar ninguno.",
+        default: ""
+    },
+    iconOverlayEmojiPosition: {
+        type: OptionType.SELECT,
+        displayName: "Personalización: posición del emoji extra",
+        description: "Esquina o punto del icono donde se coloca el emoji o símbolo extra.",
+        options: [
+            { label: "Arriba derecha", value: "top-right", default: true },
+            { label: "Arriba izquierda", value: "top-left" },
+            { label: "Arriba centro", value: "top-center" },
+            { label: "Abajo izquierda", value: "bottom-left" },
+            { label: "Abajo derecha", value: "bottom-right" },
+            { label: "Centro", value: "center" }
+        ]
+    },
+    iconOverlayOpacity: {
+        type: OptionType.SLIDER,
+        displayName: "Personalización: opacidad de las capas",
+        description: "Opacidad de las capas decorativas y del emoji sobre el icono (porcentaje).",
+        markers: [10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+        default: 100,
+        stickToMarkers: false
+    },
+    uiColorPreset: {
+        type: OptionType.SELECT,
+        displayName: "Personalización: paleta de colores de la interfaz",
+        description: "Conjunto de colores para fondo, superficies, acentos, texto y estados. «Original de Discord» desactiva los cambios de color.",
+        options: [
+            { label: "Original de Discord", value: "original", default: true },
+            { label: "Medianoche", value: "medianoche" },
+            { label: "Neón", value: "neon" },
+            { label: "Bosque", value: "bosque" },
+            { label: "Atardecer", value: "atardecer" },
+            { label: "Lavanda", value: "lavanda" },
+            { label: "Carmesí", value: "carmesi" },
+            { label: "Océano", value: "oceano" },
+            { label: "Oscuridad (AMOLED)", value: "oscuridad" },
+            { label: "Personalizado (colores individuales)", value: "personalizado" }
+        ]
+    },
+    uiBackgroundColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color de fondo",
+        description: "Color hexadecimal del fondo principal de la interfaz.",
+        default: "#313338"
+    },
+    uiSurfaceColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color de superficie",
+        description: "Color hexadecimal de barras laterales y paneles secundarios.",
+        default: "#2b2d31"
+    },
+    uiElevatedColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color elevado",
+        description: "Color hexadecimal de tarjetas, campos de texto y menús.",
+        default: "#383a40"
+    },
+    uiAccentColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color de acento",
+        description: "Color hexadecimal principal de botones, enlaces y elementos activos.",
+        default: "#5865f2"
+    },
+    uiAccentSecondaryColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: acento secundario",
+        description: "Color hexadecimal para el degradado de acentos y el contraste decorativo.",
+        default: "#eb459e"
+    },
+    uiTextColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color del texto",
+        description: "Color hexadecimal del texto principal.",
+        default: "#dbdee1"
+    },
+    uiMutedTextColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color del texto apagado",
+        description: "Color hexadecimal de textos secundarios y etiquetas.",
+        default: "#949ba4"
+    },
+    uiDangerColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color de peligro",
+        description: "Color hexadecimal para errores, acciones destructivas y estado no molestar.",
+        default: "#f23f43"
+    },
+    uiSuccessColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color de éxito",
+        description: "Color hexadecimal para estados positivos y en línea.",
+        default: "#23a55a"
+    },
+    uiWarningColor: {
+        type: OptionType.STRING,
+        displayName: "Personalización: color de aviso",
+        description: "Color hexadecimal para advertencias y estado ausente.",
+        default: "#f0b232"
+    },
+    uiAccentGradient: {
+        type: OptionType.BOOLEAN,
+        displayName: "Personalización: degradado en botones y acentos",
+        description: "Aplica un degradado entre el acento principal y el secundario en botones y elementos destacados.",
+        default: true
+    },
+    uiRadius: {
+        type: OptionType.SLIDER,
+        displayName: "Personalización: redondeo de bordes (px)",
+        description: "Radio de esquinas de botones, campos, tarjetas y menús. 0 conserva los bordes originales.",
+        markers: [0, 4, 8, 12, 16, 20, 24],
+        default: 0,
+        stickToMarkers: false
+    },
+    uiCustomCss: {
+        type: OptionType.STRING,
+        displayName: "Personalización: CSS propio",
+        description: "Reglas CSS adicionales que se aplican al final mientras el módulo está activado. Se recomienda editarlas desde la pestaña Personalización del panel de Cordy.",
+        default: ""
+    },
     heartbeatInterval: {
         type: OptionType.NUMBER,
         displayName: "Intervalo de heartbeat (s)",

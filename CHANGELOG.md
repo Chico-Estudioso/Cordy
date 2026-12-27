@@ -6,6 +6,37 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 Sin cambios pendientes de publicar.
 
+## [v0.4.0] - 2026-12-26
+
+### Añadido
+
+- Nuevo módulo **Personalización** (`personalizacion`, ajuste `enablePersonalizacion`), desactivado por defecto y con activación independiente desde su pestaña o los ajustes:
+  - **Icono de Inicio de Discord**: plantillas propias (Original, Corazón, Estrella, Luna, Rayo, Corona, Gato, Fantasma, Cohete y Calavera), imagen propia por URL `http(s)` o `data:image`, color hexadecimal, escala, resplandor con color e intensidad y animaciones Pulso, Flotar, Vaivén, Rebote y Girar.
+  - **Capas decorativas sobre el icono**: corona, orejas de gato, aureola, gafas, mejillas y destellos, además de un emoji o símbolo extra de hasta 12 caracteres con seis posiciones y opacidad configurable.
+  - **Colores de la interfaz**: paletas Original de Discord, Medianoche, Neón, Bosque, Atardecer, Lavanda, Carmesí, Océano y Oscuridad (AMOLED), diez colores individuales editables en modo personalizado, degradado opcional en botones y acentos, redondeo de bordes de 0 a 24 px y CSS propio.
+  - **Panel de diseño** con vista previa en vivo de la paleta, el icono, las capas y la animación, y controles para restablecer icono o colores.
+- 32 claves nuevas en `settings.ts` para el módulo Personalización: `enablePersonalizacion`, `iconTemplate`, `iconCustomImage`, `iconColor`, `iconScale`, `iconGlow`, `iconGlowColor`, `iconGlowStrength`, `iconAnimation`, `iconOverlayCrown`, `iconOverlayCatEars`, `iconOverlayHalo`, `iconOverlayGlasses`, `iconOverlayBlush`, `iconOverlaySparkles`, `iconOverlayEmoji`, `iconOverlayEmojiPosition`, `iconOverlayOpacity`, `uiColorPreset`, `uiBackgroundColor`, `uiSurfaceColor`, `uiElevatedColor`, `uiAccentColor`, `uiAccentSecondaryColor`, `uiTextColor`, `uiMutedTextColor`, `uiDangerColor`, `uiSuccessColor`, `uiWarningColor`, `uiAccentGradient`, `uiRadius` y `uiCustomCss`.
+
+### Cambios
+
+- Registrado el módulo Personalización en `modules/index.ts` y añadidos términos de búsqueda y descripción del plugin en `index.tsx`.
+- El módulo inyecta su CSS en `<style id="cordy-personalizacion-runtime">` y decora el icono de Inicio con atributos y capas propias; los cambios de ajustes se aplican en caliente mediante `onSettingChange`.
+- Documentación actualizada en `README.md` con el módulo Personalización, sus 32 ajustes, compatibilidad, limitaciones y estructura de archivos; `CHANGELOG.md` añade la versión v0.4.0; `DESARROLLO.md` explica cómo probar el módulo visual, comprobar su limpieza y qué hacer si cambian los selectores de Discord.
+
+### Seguridad y compatibilidad
+
+- **Personalización** empieza desactivada y con valores que conservan el aspecto original (icono y paleta originales, brillo y animación desactivados, sin capas ni CSS, radio 0).
+- Al desactivarse elimina la etiqueta de estilos, los atributos del icono, las capas decorativas, el `MutationObserver`, el `ResizeObserver`, el oyente de redimensionado y las suscripciones a ajustes. No usa parches estáticos ni requiere recargar Discord.
+- El panel avisa de un posible solapamiento con `ClientTheme` u otros plugins que cambien los colores globales; la personalización del icono no se ve afectada.
+- Las URLs de imagen se limitan a `http(s)` o `data:image` y el emoji se escapa antes de insertarse; el CSS propio se aplica bajo responsabilidad de quien lo escribe.
+- Se mantienen sin cambios los módulos Misiones, Dispositivo, las doce add-ons comunitarias, `native.ts`, los scripts de instalación y su atribución original.
+
+### Limitaciones conocidas
+
+- El icono de Inicio se localiza mediante selectores y clases internas de Discord (`guildsnav___home`, `homeIcon_`); una actualización de Discord que los cambie puede requerir adaptar el módulo.
+- Las imágenes remotas se solicitan al servidor indicado por su URL; las capas decorativas son dibujos propios de Cordy.
+- El CSS propio y las variables de paleta pueden solaparse con temas externos; se recomienda usar una sola herramienta de tema para los colores base.
+
 ## [v0.3.0] - 2026-12-26
 
 ### Añadido
