@@ -1,6 +1,6 @@
 # Cordy
 
-Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, **Personalización**, para cambiar el icono de Inicio de Discord y los colores de la interfaz, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias y **Personalización** están **desactivadas por defecto**.
+Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, **Personalización**, para cambiar el icono de Inicio de Discord y los colores de la interfaz, **Dictado por voz**, para grabar voz desde un botón del chat y transcribirla con Whisper o GPT-4o Transcribe, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias, **Personalización** y **Dictado por voz** están **desactivadas por defecto**.
 
 > [!WARNING]
 > Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta (incluida la suspensión de acceso a Quests o el Account Standing). Cordy no garantiza que Discord no detecte estas peticiones ni que las recompensas se acrediten. Úsalo solo en tu propia cuenta y bajo tu responsabilidad.
@@ -9,8 +9,8 @@ Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). 
 
 ## Estado
 
-- Versión actual: **v0.4.0** (2026-12-26).
-- Módulos incluidos: **Misiones** (`quests`), **Dispositivo** (`device-indicator`), **Personalización** (`personalizacion`) y las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`).
+- Versión actual: **v0.5.0** (2026-12-27).
+- Módulos incluidos: **Misiones** (`quests`), **Dispositivo** (`device-indicator`), **Personalización** (`personalizacion`), **Dictado por voz** (`dictado`) y las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`).
 - Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord y entre módulos propios.
 
 ## Módulo Misiones
@@ -92,6 +92,30 @@ La paleta y el CSS se inyectan en una etiqueta `<style id="cordy-personalizacion
 
 > [!NOTE]
 > La personalización es solo visual. El **CSS propio** se aplica tal cual lo escribas: evita reglas que oculten avisos, botones de seguridad o elementos de moderación. Si usas `ClientTheme` u otro plugin de temas, activa solo uno para los colores base de la interfaz.
+
+## Módulo Dictado por voz
+
+El módulo **Dictado por voz** (`dictado`, ajuste `enableDictado`) viene **desactivado por defecto** y añade un botón de micrófono a la barra de cualquier chat. Púlsalo una vez para grabar con el micrófono de Discord y otra vez para detener la grabación, transcribirla y entregar el texto:
+
+- **Insertar en la caja de chat** (modo predeterminado): el texto aparece en la caja de chat para que lo revises, lo completes o lo envíes tú mismo.
+- **Enviar el mensaje directamente**: al terminar la transcripción se envía al canal actual.
+- La grabación se detiene sola al alcanzar la duración máxima configurada (120 s por defecto, entre 10 y 600 s) y el botón muestra el estado con iconos y animación (grabando, preparando micrófono o transcribiendo).
+- Si el micrófono no tiene permiso o está ocupado, el panel y un aviso indican la causa. El botón se cancela pulsando de nuevo mientras prepara el micrófono.
+
+### Proveedores y precisión
+
+La transcripción no usa la Web Speech API del navegador (poco fiable en Electron): Cordy graba con `MediaRecorder` usando el dispositivo de entrada configurado en Discord, convierte el audio a **WAV mono de 16 kHz** y lo envía al proveedor elegido desde el proceso principal de Electron (`native.ts`) para evitar CSP/CORS.
+
+| Proveedor | Clave | Modelo predeterminado | Notas |
+| --- | --- | --- | --- |
+| **OpenAI** | Obligatoria (`sk-…`) | `gpt-4o-mini-transcribe` | También acepta `gpt-4o-transcribe` o `whisper-1`. Buena precisión y puntuación. |
+| **Groq** | Obligatoria (`gsk_…`) | `whisper-large-v3-turbo` | Muy rápido y con plan gratuito; también acepta `whisper-large-v3` o `distil-whisper-large-v3-en`. |
+| **Personalizado** | Opcional | El que indiques | Cualquier servidor compatible con la API de transcripciones de OpenAI, por ejemplo whisper.cpp, faster-whisper o Speaches en tu equipo. |
+
+El endpoint personalizado debe aceptar `POST` multipart en `/audio/transcriptions`; si indicas una URL base sin esa ruta, Cordy la añade automáticamente. Por seguridad solo se permite `http://` en `localhost`, `127.0.0.1` o `::1`; el resto de destinos debe usar `https://`. La clave de API se guarda en la configuración local de Vencord y solo se envía al proveedor seleccionado en cada petición; no se registra en los logs. El audio se envía al proveedor desde el proceso principal, no se guarda en disco y no pasa por servidores de Cordy. Junto con el audio se envían el modelo, el idioma fijado (si no es automático) y el texto de **Contexto y vocabulario**, que ayuda a reconocer nombres propios, siglas y jerga.
+
+> [!NOTE]
+> **Dictado por voz** necesita la app de escritorio de Discord con Vencord y su helper nativo (`dictadoTranscribe` en `native.ts`). En la versión web del cliente el botón no puede transcribir. Envía audio a un servicio externo salvo que uses un servidor personalizado local; revisa la privacidad y los términos del proveedor que elijas. El uso de OpenAI o Groq puede tener coste o límites de cuota.
 
 ## Add-ons comunitarias incluidas
 
@@ -246,6 +270,24 @@ El módulo viene desactivado por defecto y sus valores iniciales conservan el as
 
 Al elegir una paleta desde el panel también se guardan sus diez colores en las claves individuales, de modo que puedes partir de una paleta y retocarla pasando al modo `personalizado`. Los cambios de cualquier clave se aplican en caliente mientras el módulo está activado.
 
+### Configuración del módulo Dictado por voz
+
+El módulo viene desactivado por defecto y no envía nada hasta que lo activas y pulsas el botón del chat. Se puede configurar desde su pestaña en Cordy o desde los ajustes del plugin.
+
+| Ajuste | Por defecto | Descripción |
+| --- | --- | --- |
+| `enableDictado` | Desactivado | Activa o desactiva el módulo y su botón de micrófono en la barra del chat; al desactivarlo se detiene cualquier grabación o transcripción en curso y se libera el micrófono. |
+| `dictadoProvider` | `openai` | Proveedor: `openai`, `groq` o `custom` (servidor personalizado compatible con OpenAI). |
+| `dictadoApiKey` | Vacío | Clave de API del proveedor. Obligatoria para OpenAI y Groq; opcional para un servidor personalizado local. |
+| `dictadoModel` | Vacío | Modelo de transcripción. Vacío usa `gpt-4o-mini-transcribe` en OpenAI y `whisper-large-v3-turbo` en Groq; en `custom` es obligatorio indicarlo. |
+| `dictadoCustomBaseUrl` | Vacío | URL base del servidor personalizado, por ejemplo `http://127.0.0.1:8000/v1`. Debe usar `https://` salvo en localhost/127.0.0.1/::1. |
+| `dictadoLanguage` | `auto` | Idioma de la voz: `auto` o un código como `es`, `en`, `pt`, `fr`, `de`, `it`, `ca`, `gl`, `eu`, `ja`, `zh`, `ko`, etc. |
+| `dictadoPrompt` | Vacío | Contexto y vocabulario opcional (hasta 1000 caracteres) que se envía como pista al modelo. |
+| `dictadoInsertMode` | `insert` | `insert` inserta el texto en la caja de chat; `send` envía el mensaje directamente al canal actual. |
+| `dictadoMaxSeconds` | `120` | Duración máxima de una grabación en segundos (10–600). Al alcanzarla se detiene y se transcribe sola. |
+
+El botón usa el identificador propio `cordy-dictado` y se retira por completo al desactivar el módulo. El módulo no añade parches estáticos propios: se apoya en la API `ChatInputButtonAPI` de Vencord (declarada como dependencia de Cordy) y no requiere recargar Discord al activarlo o desactivarlo.
+
 ### Configuración de las add-ons comunitarias
 
 Todas las claves `enable*` de las add-ons comunitarias empiezan en `false`. Los ajustes específicos se agrupan por módulo en el mismo panel de Cordy y se pueden cambiar sin salir de Ajustes → Vencord → Plugins → Cordy:
@@ -286,6 +328,9 @@ Los ajustes se guardan en la configuración de Vencord; los módulos que usan `c
 - **Personalización** depende de los selectores y clases internas del icono de Inicio (`guildsnav___home`, `homeIcon_`); una actualización de Discord que los cambie puede requerir adaptar el módulo. El icono y las capas no se aplican a otras secciones de Discord.
 - Las imágenes propias remotas de **Personalización** se cargan como fondo CSS desde su URL (la petición la realiza el cliente); usa `data:image` si prefieres no depender de un servidor externo. El **CSS propio** se ejecuta tal cual y puede ocultar o descolocar elementos si escribes reglas agresivas.
 - **Personalización** aplica sus variables y reglas con `!important`; si convive con temas externos, plugins de color o CSS global, pueden solaparse. Activa una sola herramienta de tema para los colores base.
+- **Dictado por voz** requiere la app de escritorio con Vencord y el helper nativo de `native.ts`; no funciona en la versión web del cliente. La transcripción depende del proveedor y de tu conexión: OpenAI/Groq pueden aplicar cuotas, costes o cambios de modelo, y un servidor personalizado debe exponer la ruta `/audio/transcriptions` compatible con OpenAI y tener el modelo instalado.
+- El dictado envía el audio al proveedor elegido (salvo que sea un servidor local) y exige permiso de micrófono; si Discord está usando un dispositivo de entrada exclusivo u ocupado, puede fallar la captura. La grabación máxima es de 600 s y el audio enviado no puede superar 24 MB; la conversión a WAV de 16 kHz y las peticiones largas consumen más tiempo y recursos.
+- Si cambias de canal durante una grabación, el modo **Enviar** no enviará el mensaje a otro canal: insertará el texto en la caja del canal actual y mostrará un aviso. Los textos procedentes de voz pueden contener errores propios del reconocimiento; revísalos antes de enviarlos en el modo **Insertar**.
 
 ## Arquitectura y cómo añadir otro add-on
 
@@ -314,14 +359,14 @@ Pasos para añadir una nueva add-on:
 5. Si el módulo usa eventos de Flux, adornos o tareas en segundo plano, límpialo todo en `stop()` y en sus propias paradas manuales.
 6. Añade sus ajustes en `settings.ts` (con `onChange: () => notifyModuleSettingsChange()` si controla la activación del módulo), mapea las claves locales con `createCordySettings` si el módulo portado las usa y documenta los nuevos campos en este README.
 
-El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. **Personalización** sirve de ejemplo para módulos visuales sin parches estáticos: inyección y retirada de CSS dinámico, observadores del DOM limitados a su objetivo y limpieza completa en `stop()`. Las **doce add-ons comunitarias** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`.
+El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. **Personalización** sirve de ejemplo para módulos visuales sin parches estáticos: inyección y retirada de CSS dinámico, observadores del DOM limitados a su objetivo y limpieza completa en `stop()`. **Dictado por voz** sirve de ejemplo para módulos que añaden un botón a la barra del chat, graban audio con el micrófono de Discord y delegan peticiones externas en `native.ts` con validación de origen, URL, clave y tamaño. Las **doce add-ons comunitarias** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`.
 
 ### Estructura del proyecto
 
 ```text
 Cordy/
 ├── index.tsx                     # Definición del plugin Vencord y eventos Flux
-├── native.ts                     # Proceso principal: peticiones a discordsays.com sin CSP
+├── native.ts                     # Proceso principal: peticiones a discordsays.com y transcripción de dictado sin CSP
 ├── settings.ts                   # Ajustes del plugin
 ├── components/
 │   └── CordyPanel.tsx            # Panel con pestañas y avisos de compatibilidad
@@ -357,6 +402,16 @@ Cordy/
 │   │   ├── style.css             # Estilos del panel, vista previa y capas
 │   │   └── components/
 │   │       └── PersonalizacionPanel.tsx # Panel con vista previa y controles
+│   ├── dictado/
+│   │   ├── index.tsx             # Módulo Dictado y botón de la barra del chat
+│   │   ├── runtime.ts            # Estados, grabación, transcripción y entrega del texto
+│   │   ├── providers.ts          # Proveedores, validación y errores compartidos con native.ts
+│   │   ├── audio.ts              # Conversión de la grabación a WAV mono de 16 kHz
+│   │   ├── icons.tsx             # Iconos del micrófono, detener y transcribir
+│   │   ├── style.css             # Animaciones del botón y estilos del panel
+│   │   └── components/
+│   │       ├── DictadoButton.tsx # Botón de micrófono de la barra del chat
+│   │       └── DictadoPanel.tsx  # Panel de configuración y guía
 │   ├── fakeDeafen/               # FakeDeafen (Nandak070)
 │   ├── voiceChatUtilities/       # VoiceChatUtilities (Nandak070 y dutake)
 │   ├── betterActivities/         # BetterActivities (Vendicated y colaboradores)

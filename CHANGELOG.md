@@ -6,6 +6,39 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 Sin cambios pendientes de publicar.
 
+## [v0.5.0] - 2026-12-27
+
+### Añadido
+
+- Nuevo módulo **Dictado por voz** (`dictado`, ajuste `enableDictado`), desactivado por defecto y con activación independiente desde su pestaña o los ajustes:
+  - Botón de micrófono en la barra de cualquier chat con estados visuales para grabar, preparar el micrófono, transcribir y detener. Un clic empieza a grabar y otro detiene, transcribe e inserta o envía el texto.
+  - Grabación con `MediaRecorder` usando el dispositivo de entrada configurado en Discord (con ajustes de cancelación de eco, supresión de ruido y ganancia automática), conversión a WAV mono de 16 kHz y entrega del texto en la caja de chat o envío directo al canal.
+  - Proveedores **OpenAI** (`gpt-4o-mini-transcribe` por defecto, también `gpt-4o-transcribe` o `whisper-1`), **Groq** (`whisper-large-v3-turbo` por defecto, también `whisper-large-v3` o `distil-whisper-large-v3-en`) y servidor **Personalizado** compatible con la API de transcripciones de OpenAI (por ejemplo whisper.cpp, faster-whisper o Speaches en local).
+  - Panel de configuración con estado del proveedor, clave de API (mostrar/ocultar), modelo, URL personalizada, idioma, contexto y vocabulario, modo insertar/enviar, duración máxima y guía de uso y privacidad.
+- 9 claves nuevas en `settings.ts` para Dictado: `enableDictado`, `dictadoProvider`, `dictadoApiKey`, `dictadoModel`, `dictadoCustomBaseUrl`, `dictadoLanguage`, `dictadoPrompt`, `dictadoInsertMode` y `dictadoMaxSeconds`.
+- Helper nativo `dictadoTranscribe` en `native.ts` para enviar el audio al proveedor desde el proceso principal sin CSP/CORS, con validación de origen de Discord, proveedor/URL segura, clave sin saltos de línea, MIME admitido, tamaño máximo de 24 MB y tiempo máximo de espera de 90 s.
+- Módulo `modules/dictado/` con `providers.ts` (catálogo, validación y mensajes de error compartidos con el proceso principal), `audio.ts` (conversión a WAV mono de 16 kHz), `runtime.ts` (estados, grabación, transcripción y entrega), `icons.tsx`, `style.css` y los componentes `DictadoButton` y `DictadoPanel`.
+
+### Cambios
+
+- Registrado el módulo Dictado en `modules/index.ts` y añadidos términos de búsqueda y descripción del plugin en `index.tsx`. Cordy declara `ChatInputButtonAPI` como dependencia para inyectar el botón en la barra del chat.
+- Documentación actualizada en `README.md` con el módulo Dictado, sus 9 ajustes, proveedores, privacidad, limitaciones y estructura de archivos; `CHANGELOG.md` añade la versión v0.5.0; `DESARROLLO.md` explica cómo probar el dictado y su helper nativo.
+
+### Seguridad y compatibilidad
+
+- **Dictado por voz** empieza desactivado. Al desactivarlo se retira el botón de la barra del chat, se detiene la grabación, se libera el micrófono, se cancelan temporizadores y se descartan transcripciones pendientes.
+- La clave de API se guarda solo en la configuración local de Vencord y solo se envía al proveedor elegido; no se registra en logs. El audio no se guarda en disco ni pasa por servidores de Cordy.
+- Las URLs personalizadas rechazan credenciales, parámetros y fragmentos; solo se permite `http://` en localhost, 127.0.0.1 o ::1 y el resto debe usar `https://` con redirecciones desactivadas.
+- Si cambias de canal durante una grabación, el modo **Enviar** inserta el texto en la caja del canal actual en lugar de enviarlo a otro canal.
+- El módulo no añade parches estáticos propios ni requiere recargar Discord al activarlo o desactivarlo; usa la API `ChatInputButtonAPI` como dependencia y su propio identificador de botón para convivir con otros botones del chat.
+- Se mantienen sin cambios los módulos Misiones, Dispositivo, Personalización, las doce add-ons comunitarias, los scripts de instalación y su atribución original.
+
+### Limitaciones conocidas
+
+- El dictado necesita la app de escritorio con Vencord y el helper nativo de `native.ts`; en la versión web del cliente no se puede transcribir.
+- La precisión, velocidad y disponibilidad dependen del proveedor; OpenAI y Groq pueden aplicar costes, cuotas o límites, y un servidor personalizado debe exponer `/audio/transcriptions` con el modelo instalado.
+- El micrófono debe tener permiso y no estar ocupado por otra aplicación; la duración máxima es de 600 s y el audio enviado no puede superar 24 MB.
+
 ## [v0.4.0] - 2026-12-26
 
 ### Añadido

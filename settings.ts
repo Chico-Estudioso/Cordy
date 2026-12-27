@@ -7,6 +7,7 @@
 import { definePluginSettings } from "@api/Settings";
 import { OptionType } from "@utils/types";
 
+import { DICTADO_LANGUAGE_OPTIONS, DICTADO_PROVIDERS } from "./modules/dictado/providers";
 import { notifySettingChange } from "./modules/settingsHooks";
 
 const baseSettings = definePluginSettings({
@@ -269,6 +270,86 @@ const baseSettings = definePluginSettings({
         displayName: "Personalización: CSS propio",
         description: "Reglas CSS adicionales que se aplican al final mientras el módulo está activado. Se recomienda editarlas desde la pestaña Personalización del panel de Cordy.",
         default: ""
+    },
+
+    // ─── Dictado por voz ─────────────────────────────────────────────────
+    enableDictado: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar módulo Dictado por voz",
+        description: "Añade un botón de micrófono a la barra del chat para grabar voz, transcribirla con un proveedor compatible con OpenAI y escribir el texto en el chat. Empieza desactivado porque envía el audio a un servicio externo (o a tu servidor local).",
+        default: false
+    },
+    dictadoProvider: {
+        type: OptionType.SELECT,
+        displayName: "Dictado: proveedor de transcripción",
+        description: "Servicio que convierte la voz en texto. OpenAI y Groq requieren clave de API; el proveedor personalizado sirve para servidores locales compatibles con la API de transcripciones de OpenAI.",
+        options: DICTADO_PROVIDERS.map((provider, index) => ({
+            label: provider.name,
+            value: provider.id,
+            default: index === 0
+        }))
+    },
+    dictadoApiKey: {
+        type: OptionType.STRING,
+        displayName: "Dictado: clave de API",
+        description: "Clave del proveedor elegido. Se guarda en la configuración local de Vencord y solo se envía al proveedor al transcribir. Déjala vacía si usas un servidor local sin autenticación.",
+        default: "",
+        componentProps: {
+            type: "password",
+            placeholder: "sk-… / gsk_…"
+        }
+    },
+    dictadoModel: {
+        type: OptionType.STRING,
+        displayName: "Dictado: modelo de transcripción",
+        description: "Modelo del proveedor. Vacío usa el predeterminado: gpt-4o-mini-transcribe en OpenAI y whisper-large-v3-turbo en Groq. Para servidores personalizados indica el modelo que espere el servidor (por ejemplo whisper-1).",
+        default: "",
+        placeholder: "Vacío = predeterminado del proveedor"
+    },
+    dictadoCustomBaseUrl: {
+        type: OptionType.STRING,
+        displayName: "Dictado: URL del servidor personalizado",
+        description: "URL base compatible con la API de transcripciones de OpenAI (por ejemplo http://127.0.0.1:8000/v1). Solo se permite http:// en localhost o 127.0.0.1; el resto debe usar https://.",
+        default: "",
+        placeholder: "http://127.0.0.1:8000/v1"
+    },
+    dictadoLanguage: {
+        type: OptionType.SELECT,
+        displayName: "Dictado: idioma de la voz",
+        description: "Idioma que se espera en la grabación. «Detectar automáticamente» funciona bien en general, pero fijarlo mejora la precisión y evita confusiones entre lenguas parecidas.",
+        options: DICTADO_LANGUAGE_OPTIONS.map((option, index) => ({
+            label: option.label,
+            value: option.value,
+            default: index === 0
+        }))
+    },
+    dictadoPrompt: {
+        type: OptionType.STRING,
+        displayName: "Dictado: contexto y vocabulario",
+        description: "Nombres propios, siglas, nombres de servidores o jerga que quieras que el modelo reconozca mejor. Se envía como pista al proveedor; máximo 1000 caracteres.",
+        default: "",
+        multiline: true,
+        placeholder: "Cordy, Vencord, Discord, nombres de personas…",
+        componentProps: {
+            rows: 3
+        }
+    },
+    dictadoInsertMode: {
+        type: OptionType.SELECT,
+        displayName: "Dictado: qué hacer al terminar",
+        description: "Insertar el texto en la caja de chat para revisarlo o enviarlo, o enviar el mensaje directamente al canal actual.",
+        options: [
+            { label: "Insertar en la caja de chat", value: "insert", default: true },
+            { label: "Enviar el mensaje directamente", value: "send" }
+        ]
+    },
+    dictadoMaxSeconds: {
+        type: OptionType.NUMBER,
+        displayName: "Dictado: duración máxima de grabación (s)",
+        description: "La grabación se detiene y se transcribe automáticamente al alcanzar este límite. Entre 10 y 600 segundos.",
+        default: 120,
+        min: 10,
+        max: 600
     },
     heartbeatInterval: {
         type: OptionType.NUMBER,
