@@ -1,6 +1,6 @@
 # Cordy
 
-Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias están **desactivadas por defecto**.
+Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, **Personalización**, para cambiar el icono de Inicio de Discord y los colores de la interfaz, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias y **Personalización** están **desactivadas por defecto**.
 
 > [!WARNING]
 > Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta (incluida la suspensión de acceso a Quests o el Account Standing). Cordy no garantiza que Discord no detecte estas peticiones ni que las recompensas se acrediten. Úsalo solo en tu propia cuenta y bajo tu responsabilidad.
@@ -9,8 +9,8 @@ Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). 
 
 ## Estado
 
-- Versión actual: **v0.3.0** (2026-12-26).
-- Módulos incluidos: **Misiones** (`quests`), **Dispositivo** (`device-indicator`) y las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`).
+- Versión actual: **v0.4.0** (2026-12-26).
+- Módulos incluidos: **Misiones** (`quests`), **Dispositivo** (`device-indicator`), **Personalización** (`personalizacion`) y las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`).
 - Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord y entre módulos propios.
 
 ## Módulo Misiones
@@ -68,6 +68,31 @@ Añade junto a cada mensaje un indicador de la plataforma que su autor está usa
 - Añade un adorno de mensaje con identificador propio (`cordy-device-indicator`) y no parchea el cliente ni modifica el plugin oficial `PlatformIndicators`.
 - Si `PlatformIndicators` también está mostrando indicadores en mensajes, Cordy avisa de la posible duplicación y permite desactivar su propio módulo con un clic.
 
+## Módulo Personalización
+
+El módulo **Personalización** (`personalizacion`, ajuste `enablePersonalizacion`) viene **desactivado por defecto** y permite cambiar dos cosas por separado, con una **vista previa en vivo** en su pestaña del panel de Cordy. Mientras está desactivado, el panel sirve como taller de diseño, pero no modifica Discord ni inyecta estilos.
+
+### Icono de Inicio de Discord
+
+- **Plantillas propias**: Original de Discord, Corazón, Estrella, Luna, Rayo, Corona, Gato, Fantasma, Cohete y Calavera.
+- **Imagen propia**: URL `http(s)://…` o `data:image/…` (se recomienda cuadrada y con fondo transparente).
+- **Color, escala, brillo y animación**: color hexadecimal opcional, escala de 0,6× a 1,6×, resplandor con color e intensidad configurables (desactivado por defecto) y animaciones Pulso, Flotar, Vaivén, Rebote o Girar.
+- **Capas decorativas pintadas encima**: corona, orejas de gato, aureola, gafas, mejillas y destellos, además de un emoji o símbolo propio de hasta 12 caracteres que se puede colocar en seis posiciones y atenuar con la opacidad de capas.
+
+Las plantillas y capas son dibujos SVG propios de Cordy. El módulo marca el icono nativo de Inicio (selector `guildsnav___home` y clases `homeIcon_`) y añade una capa absoluta sobre él. Mientras está activado, un `MutationObserver` y un `ResizeObserver` mantienen la decoración si Discord vuelve a dibujar la barra de servidores; al desactivarse se retiran atributos, capas, observadores, oyentes y estilos.
+
+### Colores de la interfaz
+
+- **Paletas predefinidas**: Original de Discord, Medianoche, Neón, Bosque, Atardecer, Lavanda, Carmesí, Océano y Oscuridad (AMOLED).
+- **Paleta personalizada**: diez colores editables (fondo, superficie, elevado, acento, acento secundario, texto, texto apagado, peligro, éxito y aviso) con selector de color y campo hexadecimal, más un degradado opcional en botones y acentos.
+- **Redondeo de bordes**: radio configurable de 0 a 24 px para botones, campos, tarjetas y menús (0 conserva el aspecto original).
+- **CSS propio**: reglas adicionales que se aplican al final mientras el módulo está activo.
+
+La paleta y el CSS se inyectan en una etiqueta `<style id="cordy-personalizacion-runtime">` que se elimina por completo al desactivar el módulo. No necesita recargar Discord, no aplica parches estáticos y no envía datos ni modifica tu cuenta.
+
+> [!NOTE]
+> La personalización es solo visual. El **CSS propio** se aplica tal cual lo escribas: evita reglas que oculten avisos, botones de seguridad o elementos de moderación. Si usas `ClientTheme` u otro plugin de temas, activa solo uno para los colores base de la interfaz.
+
 ## Add-ons comunitarias incluidas
 
 Las doce add-ons comunitarias se integraron como módulos `CordyModule` independientes, con su propio ajuste `enable*` y sin registrar plugins adicionales en Vencord. Todas están **desactivadas por defecto** para que la instalación sea conservadora: actívalas una a una desde su pestaña en Cordy o desde Ajustes → Vencord → Plugins → Cordy.
@@ -99,6 +124,7 @@ Cordy no pisa ni desactiva otros plugins. Cada módulo se puede activar o desact
 
 - **Misiones** avisa si detecta plugins de misiones no oficiales activos (`OrionQuests`, `Questify`, `KornolQuest`, `DiscordQuestCompleter`, `BypassQuests`, `DiscordQuests`, `QuestCompleter`), porque podrían duplicar heartbeats o competir por las mismas misiones.
 - **Dispositivo** avisa si `PlatformIndicators` está activo y puede duplicar los iconos en mensajes.
+- **Personalización** avisa si `ClientTheme` está activo porque ambos cambian los colores globales de la interfaz; la personalización del icono y las capas no se ve afectada por ese solapamiento.
 - Las add-ons comunitarias avisan de sus solapamientos con plugins externos equivalentes o relacionados (por ejemplo `FakeDeafen`/`FakeMute`, `VoiceChatUtilities`, `BetterActivities`/`MemberListActivities`/`UserVoiceShow`, `FollowUser`, `NotifyUserChanges`/`RelationshipNotifier`/`UserNotifications`, `ChannelTabs`/`OpenInNewTab`, `HotkeyNav`/`KeybindRegistry`, `MinimalCallBar`/`CallBar`, `BetterBlockIgnore`/`NoBlockedMessages`, `CompactDMBar`/`BetterDMList`, `EntranceSounds`/`Soundboard` y `AntiRickroll`).
 - El registro de conflictos también comprueba los **otros módulos de Cordy activos** con el mismo identificador o nombre, de modo que, si conviven módulos propios relacionados (por ejemplo ChannelTabs y MinimalCallBar, o FollowUser y VoiceChatUtilities), el panel muestra el aviso con su contexto aunque el plugin externo no esté instalado.
 - Los avisos indican el módulo y el plugin implicados, ofrecen una recomendación y permiten **Desactivar módulo** o **Aplicar configuración de menos conflictos** (desactiva los módulos de Cordy con conflictos importantes; los avisos informativos se muestran pero no se desactivan automáticamente).
@@ -184,6 +210,42 @@ Los ajustes están en Ajustes → Vencord → Plugins → Cordy. Los valores por
 | Prioridad de tipos de tarea | Lista por defecto | Lista separada por comas | Orden en que se eligen las tareas cuando una misión ofrece varias. |
 | Mostrar misiones sin tareas ejecutables | Activado | — | Muestra también misiones que no tienen tareas que Cordy pueda intentar. |
 
+### Configuración del módulo Personalización
+
+El módulo viene desactivado por defecto y sus valores iniciales conservan el aspecto original (plantilla original, paleta original, sin brillo, animación, capas ni CSS y radio 0). Hasta que cambies alguna opción, activarlo no altera Discord.
+
+| Ajuste | Por defecto | Descripción |
+| --- | --- | --- |
+| `enablePersonalizacion` | Desactivado | Activa o desactiva el módulo; al desactivarlo se limpian estilos, capas, observadores y oyentes. |
+| `iconTemplate` | `original` | Plantilla del icono de Inicio: `original`, `corazon`, `estrella`, `luna`, `rayo`, `corona`, `gato`, `fantasma`, `cohete`, `calavera` o `personalizado`. |
+| `iconCustomImage` | Vacío | URL `http(s)` o `data:image` usada con la plantilla `personalizado`. |
+| `iconColor` | Vacío | Color hexadecimal del icono; vacío hereda el color original. |
+| `iconScale` | `1` | Escala del icono (0,6–1,6). |
+| `iconGlow` | Desactivado | Añade resplandor alrededor del icono. |
+| `iconGlowColor` | Vacío | Color del resplandor; vacío usa el color del icono o el acento de la paleta. |
+| `iconGlowStrength` | `10` | Radio del resplandor en píxeles (0–40). |
+| `iconAnimation` | `none` | Animación del icono: `none`, `pulse`, `float`, `wiggle`, `bounce` o `spin`. |
+| `iconOverlayCrown`, `iconOverlayCatEars`, `iconOverlayHalo`, `iconOverlayGlasses`, `iconOverlayBlush`, `iconOverlaySparkles` | Desactivados | Cada capa decorativa (corona, orejas de gato, aureola, gafas, mejillas y destellos) se activa por separado. |
+| `iconOverlayEmoji` | Vacío | Emoji o símbolo extra de hasta 12 caracteres pintado como capa. |
+| `iconOverlayEmojiPosition` | `top-right` | Posición del emoji: `top-left`, `top-right`, `top-center`, `bottom-left`, `bottom-right` o `center`. |
+| `iconOverlayOpacity` | `100` | Opacidad de las capas decorativas en porcentaje (10–100). |
+| `uiColorPreset` | `original` | Paleta: `original`, `medianoche`, `neon`, `bosque`, `atardecer`, `lavanda`, `carmesi`, `oceano`, `oscuridad` o `personalizado`. |
+| `uiBackgroundColor` | `#313338` | Color de fondo principal. |
+| `uiSurfaceColor` | `#2b2d31` | Color de barras laterales y paneles secundarios. |
+| `uiElevatedColor` | `#383a40` | Color de tarjetas, menús y campos. |
+| `uiAccentColor` | `#5865f2` | Color de acento principal. |
+| `uiAccentSecondaryColor` | `#eb459e` | Color de acento secundario del degradado. |
+| `uiTextColor` | `#dbdee1` | Color del texto principal. |
+| `uiMutedTextColor` | `#949ba4` | Color del texto secundario y apagado. |
+| `uiDangerColor` | `#f23f43` | Color de errores, acciones destructivas y estado no molestar. |
+| `uiSuccessColor` | `#23a55a` | Color de estados positivos y en línea. |
+| `uiWarningColor` | `#f0b232` | Color de avisos y estado ausente. |
+| `uiAccentGradient` | Activado | Aplica un degradado entre el acento principal y el secundario en botones y elementos destacados. |
+| `uiRadius` | `0` | Redondeo de bordes en píxeles (0–24; 0 conserva el aspecto original). |
+| `uiCustomCss` | Vacío | CSS adicional aplicado al final; se recomienda editarlo desde la pestaña Personalización del panel de Cordy. |
+
+Al elegir una paleta desde el panel también se guardan sus diez colores en las claves individuales, de modo que puedes partir de una paleta y retocarla pasando al modo `personalizado`. Los cambios de cualquier clave se aplican en caliente mientras el módulo está activado.
+
 ### Configuración de las add-ons comunitarias
 
 Todas las claves `enable*` de las add-ons comunitarias empiezan en `false`. Los ajustes específicos se agrupan por módulo en el mismo panel de Cordy y se pueden cambiar sin salir de Ajustes → Vencord → Plugins → Cordy:
@@ -221,6 +283,9 @@ Los ajustes se guardan en la configuración de Vencord; los módulos que usan `c
 - Las add-ons comunitarias dependen de componentes y tiendas internas de Discord que cambian entre versiones; si una actualización de Discord rompe un parche estático, desactiva el módulo y recarga Discord. Mantén siempre atribuidos a sus autores y licencias originales.
 - `EntranceSounds` puede infringir los términos de servicio de Discord al desbloquear sonidos de entrada sin Nitro o reproducirlos fuera de su servidor; `FakeDeafen`, `VoiceChatUtilities`, `FollowUser` y `NotifyUserChanges` pueden chocar con normas de servidores o expectativas de privacidad. Actívalas solo si entiendes el riesgo.
 - Los módulos con parches estáticos (`FakeDeafen`, `BetterActivities`, `FollowUser`, `BetterBlockIgnore`, `CompactDMBar` y `EntranceSounds`) pueden necesitar recarga de Discord para aplicar o retirar todos sus cambios; sus guards en tiempo de ejecución desactivan la lógica nueva mientras el módulo esté apagado.
+- **Personalización** depende de los selectores y clases internas del icono de Inicio (`guildsnav___home`, `homeIcon_`); una actualización de Discord que los cambie puede requerir adaptar el módulo. El icono y las capas no se aplican a otras secciones de Discord.
+- Las imágenes propias remotas de **Personalización** se cargan como fondo CSS desde su URL (la petición la realiza el cliente); usa `data:image` si prefieres no depender de un servidor externo. El **CSS propio** se ejecuta tal cual y puede ocultar o descolocar elementos si escribes reglas agresivas.
+- **Personalización** aplica sus variables y reglas con `!important`; si convive con temas externos, plugins de color o CSS global, pueden solaparse. Activa una sola herramienta de tema para los colores base.
 
 ## Arquitectura y cómo añadir otro add-on
 
@@ -249,7 +314,7 @@ Pasos para añadir una nueva add-on:
 5. Si el módulo usa eventos de Flux, adornos o tareas en segundo plano, límpialo todo en `stop()` y en sus propias paradas manuales.
 6. Añade sus ajustes en `settings.ts` (con `onChange: () => notifyModuleSettingsChange()` si controla la activación del módulo), mapea las claves locales con `createCordySettings` si el módulo portado las usa y documenta los nuevos campos en este README.
 
-El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. Las **doce add-ons comunitarias** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`.
+El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. **Personalización** sirve de ejemplo para módulos visuales sin parches estáticos: inyección y retirada de CSS dinámico, observadores del DOM limitados a su objetivo y limpieza completa en `stop()`. Las **doce add-ons comunitarias** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`.
 
 ### Estructura del proyecto
 
@@ -283,6 +348,15 @@ Cordy/
 │   │   ├── index.tsx             # Módulo Dispositivo y sus conflictos
 │   │   └── components/
 │   │       └── DeviceIndicator.tsx # Adorno de mensaje con la plataforma actual
+│   ├── personalizacion/
+│   │   ├── index.tsx             # Módulo Personalización, observadores y limpieza
+│   │   ├── colors.ts             # Utilidades de color, contraste y mezclas
+│   │   ├── presets.ts            # Plantillas de icono, paletas y animaciones
+│   │   ├── overlays.ts           # Capas decorativas, emoji y posiciones
+│   │   ├── theme.ts              # Generación de CSS del icono y de la interfaz
+│   │   ├── style.css             # Estilos del panel, vista previa y capas
+│   │   └── components/
+│   │       └── PersonalizacionPanel.tsx # Panel con vista previa y controles
 │   ├── fakeDeafen/               # FakeDeafen (Nandak070)
 │   ├── voiceChatUtilities/       # VoiceChatUtilities (Nandak070 y dutake)
 │   ├── betterActivities/         # BetterActivities (Vendicated y colaboradores)

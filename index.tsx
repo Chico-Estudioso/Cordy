@@ -74,12 +74,13 @@ for (const [event, handler] of Object.entries(notifyUserChangesFlux)) {
 
 export default definePlugin({
     name: "Cordy",
-    description: "Suite modular de add-ons para Vencord con Misiones de Discord (Quests), indicador de dispositivo y doce add-ons comunitarias adaptadas que se activan por separado.",
+    description: "Suite modular de add-ons para Vencord con Misiones de Discord (Quests), indicador de dispositivo, personalización del icono y colores de Discord, y doce add-ons comunitarias adaptadas que se activan por separado.",
     tags: ["Utility", "Customisation", "Chat", "Voice"],
     searchTerms: [
         "cordy", "quests", "misiones", "orbs", "orbes", "suite", "addons", "dispositivo", "device", "plataforma",
         "fakedeafen", "sordera", "voicechatutilities", "betteractivities", "followuser", "notifyuserchanges",
-        "channeltabs", "hotkeynav", "minimalcallbar", "betterblockignore", "compactdmbar", "entrancesounds", "antirickroll"
+        "channeltabs", "hotkeynav", "minimalcallbar", "betterblockignore", "compactdmbar", "entrancesounds", "antirickroll",
+        "personalizacion", "icono", "colores", "paleta", "tema", "theme", "icon", "customizacion", "customization"
     ],
     authors: [{ name: "Chico-Estudioso", id: 144903323n }],
     settings,

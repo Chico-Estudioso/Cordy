@@ -1,0 +1,596 @@
+/* Personalización: capas sobre el icono nativo de Discord y estilos del panel de diseño. */
+
+/* ─── Capas sobre el icono de inicio ─────────────────────────────────── */
+
+[data-cordy-icon-host-position="true"] {
+    position: relative !important;
+}
+
+.cordy-icon-overlay-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    display: block;
+    pointer-events: none;
+    scale: var(--cordy-icon-scale, 1);
+    transform-origin: center;
+    container-type: size;
+}
+
+.cordy-icon-overlay-layer > span {
+    position: absolute;
+    display: block;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.cordy-icon-overlay-layer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.cordy-icon-ov-crown {
+    top: -8%;
+    left: 50%;
+    width: 58%;
+    height: 38%;
+    transform: translateX(-50%) rotate(-7deg);
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45));
+}
+
+.cordy-icon-ov-cat-ears {
+    top: -5%;
+    left: 50%;
+    width: 74%;
+    height: 30%;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.cordy-icon-ov-halo {
+    top: -11%;
+    left: 50%;
+    width: 62%;
+    height: 24%;
+    transform: translateX(-50%) rotate(-6deg);
+    filter: drop-shadow(0 0 3px rgba(255, 224, 102, 0.95));
+}
+
+.cordy-icon-ov-glasses {
+    top: 36%;
+    left: 50%;
+    width: 74%;
+    height: 28%;
+    transform: translateX(-50%) rotate(-3deg);
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+}
+
+.cordy-icon-ov-blush {
+    top: 60%;
+    left: 50%;
+    width: 74%;
+    height: 20%;
+    transform: translateX(-50%);
+}
+
+.cordy-icon-ov-sparkles {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.cordy-icon-ov-sparkles svg {
+    position: absolute;
+    filter: drop-shadow(0 0 2px rgba(255, 246, 165, 0.9));
+}
+
+.cordy-icon-ov-sparkles .cordy-spark-1 {
+    top: 1%;
+    left: -2%;
+    width: 24%;
+    height: 24%;
+}
+
+.cordy-icon-ov-sparkles .cordy-spark-2 {
+    top: 12%;
+    right: -3%;
+    width: 18%;
+    height: 18%;
+}
+
+.cordy-icon-ov-sparkles .cordy-spark-3 {
+    right: 5%;
+    bottom: 1%;
+    width: 16%;
+    height: 16%;
+}
+
+.cordy-icon-ov-emoji {
+    font-size: 15px;
+    font-size: 36cqh;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    transform: translate(-50%, -50%);
+}
+
+.cordy-icon-ov-emoji[data-position="top-left"] {
+    top: 0;
+    left: 0;
+}
+
+.cordy-icon-ov-emoji[data-position="top-right"] {
+    top: 0;
+    left: 100%;
+}
+
+.cordy-icon-ov-emoji[data-position="top-center"] {
+    top: 0;
+    left: 50%;
+}
+
+.cordy-icon-ov-emoji[data-position="bottom-left"] {
+    top: 100%;
+    left: 0;
+}
+
+.cordy-icon-ov-emoji[data-position="bottom-right"] {
+    top: 100%;
+    left: 100%;
+}
+
+.cordy-icon-ov-emoji[data-position="center"] {
+    top: 50%;
+    left: 50%;
+}
+
+/* ─── Panel de diseño ────────────────────────────────────────────────── */
+
+.cordy-design-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65em;
+}
+
+.cordy-design-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 0.5em;
+}
+
+.cordy-design-icon-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35em;
+    min-height: 78px;
+    padding: 0.55em;
+    border-radius: 8px;
+    border: 1px solid var(--border-normal, rgba(255, 255, 255, 0.16));
+    background: var(--background-mod-normal, rgba(255, 255, 255, 0.06));
+    color: var(--text-normal, #dbdee1);
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease, transform 120ms ease;
+}
+
+.cordy-design-icon-option:hover {
+    background: var(--background-mod-strong, rgba(255, 255, 255, 0.1));
+    transform: translateY(-1px);
+}
+
+.cordy-design-icon-option[data-active="true"] {
+    border-color: var(--brand-500, #5865f2);
+    box-shadow: 0 0 0 1px var(--brand-500, #5865f2), 0 0 12px rgba(88, 101, 242, 0.25);
+    background: color-mix(in srgb, var(--brand-500, #5865f2) 16%, transparent);
+}
+
+.cordy-design-icon-swatch {
+    width: 32px;
+    height: 32px;
+    display: block;
+    background-color: var(--cordy-design-icon-color, currentColor);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+}
+
+.cordy-design-icon-swatch-original {
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 50%;
+    background: var(--cordy-design-icon-color, currentColor);
+    color: var(--background-base-lowest, #1e1f22);
+}
+
+.cordy-design-icon-option > span:last-child {
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.15;
+}
+
+.cordy-design-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 0.5em;
+}
+
+.cordy-design-preset {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+    padding: 0.6em;
+    border-radius: 8px;
+    border: 1px solid var(--border-normal, rgba(255, 255, 255, 0.16));
+    background: var(--background-mod-normal, rgba(255, 255, 255, 0.05));
+    color: var(--text-normal, #dbdee1);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.cordy-design-preset:hover {
+    transform: translateY(-1px);
+    border-color: var(--text-muted, #949ba4);
+}
+
+.cordy-design-preset[data-active="true"] {
+    border-color: var(--brand-500, #5865f2);
+    box-shadow: 0 0 0 1px var(--brand-500, #5865f2);
+}
+
+.cordy-design-preset-swatches {
+    display: flex;
+    height: 20px;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cordy-design-preset-swatches > i {
+    flex: 1;
+    display: block;
+}
+
+.cordy-design-preset-name {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cordy-design-preset-desc {
+    font-size: 10px;
+    line-height: 1.25;
+    opacity: 0.7;
+}
+
+.cordy-design-color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+    gap: 0.45em;
+}
+
+.cordy-design-color-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.35em 0.45em;
+    border-radius: 6px;
+    background: var(--background-mod-subtle, rgba(255, 255, 255, 0.04));
+}
+
+.cordy-design-color-field input[type="color"] {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border-normal, rgba(255, 255, 255, 0.2));
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.cordy-design-color-field input[type="text"] {
+    width: 76px;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    border: 1px solid var(--border-normal, rgba(255, 255, 255, 0.16));
+    border-radius: 4px;
+    background: var(--input-background, rgba(0, 0, 0, 0.2));
+    color: var(--text-normal, #dbdee1);
+    font-family: var(--font-code, monospace);
+    font-size: 11px;
+}
+
+.cordy-design-color-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 11px;
+}
+
+.cordy-design-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+}
+
+.cordy-design-row-between {
+    justify-content: space-between;
+}
+
+.cordy-design-slider {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    width: 100%;
+    max-width: 420px;
+}
+
+.cordy-design-slider input[type="range"] {
+    flex: 1;
+    accent-color: var(--brand-500, #5865f2);
+}
+
+.cordy-design-slider-value {
+    min-width: 48px;
+    text-align: right;
+    font-family: var(--font-code, monospace);
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+}
+
+.cordy-design-input,
+.cordy-design-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-normal, rgba(255, 255, 255, 0.16));
+    background: var(--input-background, rgba(0, 0, 0, 0.2));
+    color: var(--text-normal, #dbdee1);
+    font-size: 12px;
+    outline: none;
+}
+
+.cordy-design-input:focus,
+.cordy-design-textarea:focus {
+    border-color: var(--brand-500, #5865f2);
+}
+
+.cordy-design-textarea {
+    min-height: 96px;
+    resize: vertical;
+    font-family: var(--font-code, monospace);
+    line-height: 1.45;
+}
+
+.cordy-design-hint {
+    font-size: 11px;
+    color: var(--text-muted, #949ba4);
+    line-height: 1.35;
+}
+
+.cordy-design-warning {
+    font-size: 11px;
+    color: var(--text-warning, #f0b232);
+    line-height: 1.35;
+}
+
+/* ─── Vista previa del panel ────────────────────────────────────────── */
+
+.cordy-preview {
+    display: flex;
+    gap: 0.75em;
+    align-items: stretch;
+    flex-wrap: wrap;
+}
+
+.cordy-preview-window {
+    display: flex;
+    flex: 1 1 320px;
+    min-height: 150px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+.cordy-preview-sidebar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 60px;
+    padding: 10px 0;
+    flex: 0 0 auto;
+}
+
+.cordy-preview-server {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    opacity: 0.55;
+}
+
+.cordy-preview-chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 12px;
+    min-width: 0;
+}
+
+.cordy-preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 14%, transparent);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cordy-preview-badge {
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 999px;
+}
+
+.cordy-preview-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+}
+
+.cordy-preview-avatar {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}
+
+.cordy-preview-bubble {
+    padding: 4px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    line-height: 1.3;
+    max-width: 90%;
+}
+
+.cordy-preview-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.cordy-preview-button {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 5px;
+}
+
+.cordy-preview-input {
+    margin-top: auto;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 9px;
+    opacity: 0.85;
+}
+
+.cordy-preview-icon-box {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    --cordy-icon-scale: var(--cordy-preview-scale, 1);
+}
+
+.cordy-preview-icon {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    scale: var(--cordy-preview-scale, 1);
+    transform-origin: center;
+    filter: var(--cordy-preview-filter, none);
+}
+
+.cordy-preview-icon-original {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.cordy-preview-icon-original svg {
+    width: 22px;
+    height: 22px;
+    color: var(--background-base-lowest, #1e1f22);
+}
+
+.cordy-preview-icon-swatch {
+    position: absolute;
+    inset: 0;
+    background-color: var(--cordy-design-icon-color, currentColor);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+}
+
+.cordy-preview-icon-image {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+}
+
+.cordy-preview-icon-box[data-animation="pulse"] .cordy-preview-icon,
+.cordy-preview-icon-box[data-animation="pulse"] .cordy-icon-overlay-layer {
+    animation: cordyPreviewPulse 2s ease-in-out infinite;
+}
+
+.cordy-preview-icon-box[data-animation="float"] .cordy-preview-icon,
+.cordy-preview-icon-box[data-animation="float"] .cordy-icon-overlay-layer {
+    animation: cordyPreviewFloat 2.8s ease-in-out infinite;
+}
+
+.cordy-preview-icon-box[data-animation="wiggle"] .cordy-preview-icon,
+.cordy-preview-icon-box[data-animation="wiggle"] .cordy-icon-overlay-layer {
+    animation: cordyPreviewWiggle 1.6s ease-in-out infinite;
+}
+
+.cordy-preview-icon-box[data-animation="bounce"] .cordy-preview-icon,
+.cordy-preview-icon-box[data-animation="bounce"] .cordy-icon-overlay-layer {
+    animation: cordyPreviewBounce 1.4s ease-in-out infinite;
+}
+
+.cordy-preview-icon-box[data-animation="spin"] .cordy-preview-icon,
+.cordy-preview-icon-box[data-animation="spin"] .cordy-icon-overlay-layer {
+    animation: cordyPreviewSpin 7s linear infinite;
+}
+
+@keyframes cordyPreviewPulse {
+    0%, 100% { scale: var(--cordy-preview-scale, 1); }
+    50% { scale: calc(var(--cordy-preview-scale, 1) * 1.1); }
+}
+
+@keyframes cordyPreviewFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -2px; }
+}
+
+@keyframes cordyPreviewWiggle {
+    0%, 100% { rotate: -7deg; }
+    50% { rotate: 7deg; }
+}
+
+@keyframes cordyPreviewBounce {
+    0%, 100% { translate: 0 0; }
+    40% { translate: 0 -3px; }
+    60% { translate: 0 -1px; }
+}
+
+@keyframes cordyPreviewSpin {
+    from { rotate: 0deg; }
+    to { rotate: 360deg; }
+}

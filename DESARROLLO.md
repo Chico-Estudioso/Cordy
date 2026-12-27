@@ -79,6 +79,18 @@ El ciclo normal es este:
 3. Reinicia Discord por completo.
 4. Si los helpers nativos no aparecen en `VencordNative.pluginHelpers.Cordy`, vuelve a ejecutar `pnpm inject` y reinicia de nuevo.
 
+## Probar el módulo Personalización
+
+**Personalización** no aplica parches estáticos: inyecta CSS y decora el icono de Inicio en tiempo de ejecución, así que los cambios de ajustes se ven en caliente sin ejecutar `pnpm inject` ni recargar Discord. Para probarlo:
+
+1. Copia el plugin y compila (`./scripts/instalar.sh /ruta/a/Vencord` y `pnpm build` dentro de Vencord) tras cambiar el código del módulo.
+2. Reinicia Discord por completo una vez si el `dist/` acaba de actualizarse y abre Ajustes → Vencord → Plugins → Cordy → **Personalización** (o activa `enablePersonalizacion`).
+3. Comprueba que el módulo empieza desactivado y que el panel permite previsualizar sin alterar Discord. Al activarlo, prueba plantillas, imagen propia, color, escala, brillo, animaciones, capas y emoji; en colores, prueba una paleta, el modo personalizado con los diez colores, el degradado, el redondeo y el CSS propio.
+4. Verifica que al desactivar el módulo desaparecen el `<style id="cordy-personalizacion-runtime">`, los atributos `data-cordy-home-icon` / `data-cordy-icon-host-position` / `data-cordy-icon-animation` y las capas `.cordy-icon-overlay-layer`, y que el icono vuelve al aspecto original.
+5. Si el icono no cambia, comprueba en las herramientas de desarrollo que la barra de servidores sigue usando `data-list-item-id="guildsnav___home"` y clases `homeIcon_`; si Discord cambió esos selectores hay que adaptar `modules/personalizacion/index.tsx`. Si usas `ClientTheme` u otro plugin de temas, activa solo uno para los colores base: el panel mostrará el aviso de compatibilidad.
+
+El CSS del panel y de las capas vive en `modules/personalizacion/style.css`; tras tocarlo ejecuta `pnpm fmt:check` y `pnpm build` como con cualquier otro cambio visual. Recuerda que el CSS propio se ejecuta tal cual y que las imágenes por URL se solicitan al servidor indicado.
+
 ## Publicar cambios en Cordy
 
 El flujo habitual es rama aparte, push, PR y merge:
