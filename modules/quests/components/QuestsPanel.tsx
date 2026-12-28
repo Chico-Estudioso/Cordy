@@ -299,22 +299,12 @@ export default function QuestsPanel() {
     if (settings.store.enableQuests === false) {
         return (
             <Card variant="warning">
-                <Flex flexDirection="column" gap="0.5em">
+                <Flex flexDirection="column" gap="0.4em">
                     <Heading tag="h4">Módulo Misiones desactivado</Heading>
                     <Paragraph>
-                        El módulo de Misiones está desactivado en los ajustes de Cordy. No se ejecuta ninguna tarea en segundo plano.
+                        No se ejecuta ninguna tarea en segundo plano. Activa el módulo con el interruptor de arriba para ver y
+                        completar tus misiones.
                     </Paragraph>
-                    <Flex>
-                        <Button
-                            size="small"
-                            variant="primary"
-                            onClick={() => {
-                                settings.store.enableQuests = true;
-                            }}
-                        >
-                            Activar módulo Misiones
-                        </Button>
-                    </Flex>
                 </Flex>
             </Card>
         );
@@ -354,14 +344,10 @@ export default function QuestsPanel() {
 
     return (
         <Flex flexDirection="column" gap="0.75em">
-            <Flex flexDirection="column" gap="0.25em">
-                <Heading tag="h3">Misiones de Discord</Heading>
-                <Paragraph>
-                    Lista de Discord Quests disponibles en tu cuenta. Nada se ejecuta automáticamente: elige una misión y pulsa
-                    «Completar misión» para inscribirte y aplicar la estrategia configurada (heartbeat directo, simulación local,
-                    seguimiento de consola o bypass OAuth). Después reclama la recompensa manualmente.
-                </Paragraph>
-            </Flex>
+            <Text size="sm" style={{ color: "var(--text-muted)" }}>
+                Lista de Discord Quests disponibles en tu cuenta. Nada se ejecuta automáticamente: elige una misión y pulsa
+                «Completar misión» para inscribirte y aplicar la estrategia configurada. Después reclama la recompensa manualmente.
+            </Text>
 
             <Card variant="warning">
                 <Flex flexDirection="column" gap="0.25em">

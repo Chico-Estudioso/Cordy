@@ -11,6 +11,17 @@ import { DICTADO_LANGUAGE_OPTIONS, DICTADO_PROVIDERS } from "./modules/dictado/p
 import { notifySettingChange } from "./modules/settingsHooks";
 
 const baseSettings = definePluginSettings({
+    // Ancla visible (pero sin control propio) para que Vencord muestre el botón
+    // de ajustes del plugin en la lista. Todos los controles reales se pintan en
+    // el panel de Cordy; PluginModal omite los ajustes de tipo CUSTOM.
+    panelAnchor: {
+        type: OptionType.CUSTOM,
+        displayName: "Panel de Cordy",
+        description: "Los ajustes de Cordy se editan desde el panel superior.",
+        default: null,
+        hidden: false
+    },
+
     // ─── Módulos propios de Cordy ────────────────────────────────────────
     enableQuests: {
         type: OptionType.BOOLEAN,
@@ -1798,9 +1809,15 @@ const baseSettings = definePluginSettings({
     }
 });
 
-// Propaga todos los cambios de ajustes a los módulos y a la activación general.
+// Oculta los controles crudos de Vencord (se editan en el panel de Cordy) y
+// propaga todos los cambios de ajustes a los módulos y a la activación general.
 for (const [key, definition] of Object.entries(baseSettings.def)) {
-    const configurable = definition as { onChange?: (value: unknown) => void; };
+    const configurable = definition as {
+        hidden?: boolean;
+        onChange?: (value: unknown) => void;
+    };
+    if (key !== "panelAnchor") configurable.hidden = true;
+
     const original = configurable.onChange;
     configurable.onChange = (value: unknown) => {
         original?.(value);

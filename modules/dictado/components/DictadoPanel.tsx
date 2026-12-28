@@ -54,38 +54,19 @@ export default function DictadoPanel() {
 
     return (
         <Flex flexDirection="column" gap="0.75em">
-            <Flex flexDirection="column" gap="0.25em">
-                <Heading tag="h3">Dictado por voz</Heading>
-                <Paragraph>
-                    Añade un botón de micrófono a la barra del chat. Al pulsarlo graba tu voz con el micrófono de Discord;
-                    al pulsarlo de nuevo detiene la grabación, transcribe el audio y escribe el texto en el chat.
-                </Paragraph>
-            </Flex>
-
             <Card variant={enabled ? (resolution.ok ? "info" : "warning") : "normal"}>
-                <Flex flexDirection="column" gap="0.4em">
-                    <Text size="sm">
-                        Estado actual: <strong>{enabled ? "activado" : "desactivado"}</strong>.
-                    </Text>
-                    <Text size="sm" style={{ color: resolution.ok ? "var(--text-normal)" : "var(--text-warning, #f0b232)" }}>
-                        {resolution.ok
-                            ? `Proveedor listo: ${provider.name} · modelo ${resolution.model}.`
-                            : resolution.error}
+                <Flex flexDirection="column" gap="0.35em">
+                    <Text size="sm" style={{ color: enabled && !resolution.ok ? "var(--text-warning, #f0b232)" : "var(--text-muted)" }}>
+                        {enabled
+                            ? resolution.ok
+                                ? `Proveedor listo: ${provider.name} · modelo ${resolution.model}.`
+                                : resolution.error
+                            : "Módulo desactivado: configura el proveedor y activa el interruptor de arriba cuando quieras usarlo."}
                     </Text>
                     <Text size="xs" style={{ color: "var(--text-muted)" }}>
                         El botón aparece en la barra de cualquier chat mientras el módulo está activado. Pulsa una vez para grabar
                         y otra para detener y transcribir; si pulsas mientras prepara el micrófono, cancelas la grabación.
                     </Text>
-                    <Flex gap="0.5em" flexWrap="wrap" alignItems="center">
-                        <Button
-                            size="small"
-                            variant={enabled ? "dangerSecondary" : "primary"}
-                            disabled={!nativeAvailable && !enabled}
-                            onClick={() => updateSetting("enableDictado", !enabled)}
-                        >
-                            {enabled ? "Desactivar módulo" : "Activar módulo"}
-                        </Button>
-                    </Flex>
                 </Flex>
             </Card>
 
