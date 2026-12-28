@@ -6,6 +6,36 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 Sin cambios pendientes de publicar.
 
+## [v0.8.0] - 2026-12-28
+
+### Añadido
+
+- Nuevo módulo portado **Transmisiones** (`transmisiones`, ajuste `enableTransmisiones`), desactivado por defecto, que integra en Cordy las mejoras de **WebScreenShareFixes** (Kaitlyn y ThaUnknown) y de calidad de transmisión de **FakeNitro** (Arjix, D3SOX, Ven, fawn, captain, Nuckyz, AutumnVN y sadan), ambos de Vencord con licencia GPL-3.0-or-later:
+  - **Quitar el límite de transmisión**: elimina el tope de 2500 kbps en Vencord Web y Vesktop, activa audio estéreo con más bitrate (mínimo 128 kbps), sube el bitrate inicial de la imagen para evitar los primeros segundos borrosos, prefiere H264 por hardware, evita picos de audio en la generación de miniaturas y corrige la retirada de `srcObject`.
+  - **Calidad Nitro de transmisión**: desbloquea las opciones de calidad reservadas a Nitro (`canStreamQuality` y `canUseHighVideoUploadQuality`) y elimina los requisitos de nivel de mejora del servidor (`guildPremiumTier`) en cualquier cliente.
+  - **Códec AV1 opcional**: ofrece AV1 como códec preferido solo cuando el equipo puede codificarlo por hardware; sin él queda detrás de H264.
+- Ajustes nuevos en `settings.ts`: `enableTransmisiones` (desactivado), `transmisionesCalidadNitro` (activado), `transmisionesQuitarLimite` (activado) y `transmisionesAv1` (desactivado). Todos avisan de que hace falta recargar Discord.
+- Entrada de **Transmisiones** en `components/moduleCatalog.ts` (origen portado, icono `broadcast`, etiquetas de búsqueda, ajustes y recarga completa) y nuevo icono `broadcast` en `components/icons.tsx`.
+- Avisos de compatibilidad con los plugins `WebScreenShareFixes` y `FakeNitro`, que aplican los mismos parches o parte de ellos.
+- `index.tsx` registra los parches del módulo, expone sus helpers (`transmisionesFindPreferredCodec`, `transmisionesFixAnswer`, `transmisionesGetStreamAudioBitrate` y `transmisionesGetVideoCodecs`) y amplía sus términos de búsqueda.
+
+### Cambios
+
+- `modules/index.ts` registra los 35 módulos (4 propios, 12 comunitarios y 19 portados).
+- Documentación actualizada en `README.md` (intro, estado, tabla de add-ons portadas, ajustes, compatibilidad, limitaciones y arquitectura), `CHANGELOG.md` con esta versión y `DESARROLLO.md` con la prueba recomendada de **Transmisiones**.
+- Las add-ons comunitarias y portadas siguen desactivadas por defecto; **Dictado por voz** sigue activado por defecto. No se modifica ningún otro módulo, valor por defecto, clave de ajuste, `native.ts`, script ni instalación.
+
+### Seguridad y compatibilidad
+
+- **Transmisiones** usa parches estáticos: activar, desactivar o cambiar sus opciones requiere recargar Discord. Sus parches WebRTC solo se incluyen en Vencord Web y Vesktop; en Discord de escritorio quedan las mejoras de calidad Nitro y de requisitos de mejora, de modo que el plugin no falla por parches ausentes.
+- El módulo no aumenta el límite de subida de archivos de Discord ni modifica el servidor de voz; actúa sobre el comportamiento del cliente. Desbloquear calidades reservadas a Nitro o mejoras del servidor puede contravenir las condiciones de Discord y se activa bajo la responsabilidad de quien lo use.
+- Se conservan la atribución, los avisos de copyright y la licencia original de **WebScreenShareFixes** y **FakeNitro** en la cabecera del módulo, en su panel de créditos y en la documentación.
+
+### Verificación
+
+- Ejecutados con éxito `./scripts/instalar.sh`, `pnpm test:ts`, `pnpm lint`, `pnpm fmt:check` y `pnpm build` sobre Vencord.
+- Comprobación manual de transmisiones en Discord/Vesktop pendiente de realizar en un entorno gráfico con la app abierta (calidades Nitro sin mejora, tope de bitrate en Vesktop, audio estéreo, H264/AV1 y recarga al cambiar ajustes).
+
 ## [v0.7.0] - 2026-12-28
 
 ### Añadido

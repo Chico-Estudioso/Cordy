@@ -1751,6 +1751,30 @@ const baseSettings = definePluginSettings({
         description: "IDs de MD o grupos separados por comas que se mantienen visibles en modo concentración.",
         default: ""
     },
+    enableTransmisiones: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar Transmisiones (calidad sin límites)",
+        description: "Quita el límite de bitrate en navegador y Vesktop, desbloquea las opciones de calidad Nitro de transmisión y elimina los requisitos de mejora del servidor.",
+        default: false
+    },
+    transmisionesCalidadNitro: {
+        type: OptionType.BOOLEAN,
+        displayName: "Transmisiones: desbloquear calidad Nitro y requisitos de mejora",
+        description: "Permite elegir las calidades de transmisión reservadas a Nitro y elimina los requisitos de nivel de mejora del servidor. Requiere recargar Discord.",
+        default: true
+    },
+    transmisionesQuitarLimite: {
+        type: OptionType.BOOLEAN,
+        displayName: "Transmisiones: quitar límite de bitrate y mejorar WebRTC",
+        description: "Elimina el tope de 2500 kbps, activa audio estéreo con más bitrate, mejora el arranque de la imagen, prefiere H264 por hardware y corrige las vistas previas en navegador y Vesktop. Requiere recargar Discord.",
+        default: true
+    },
+    transmisionesAv1: {
+        type: OptionType.BOOLEAN,
+        displayName: "Transmisiones: ofrecer códec AV1",
+        description: "Ofrece AV1 como códec preferido cuando el equipo puede codificarlo por hardware. Puede mejorar la calidad, pero en equipos sin AV1 por hardware puede dejar transmisiones cargando indefinidamente. Requiere recargar Discord.",
+        default: false
+    },
     enableExportToMarkdown: {
         type: OptionType.BOOLEAN,
         displayName: "Activar ExportToMarkdown (exportar a Markdown)",

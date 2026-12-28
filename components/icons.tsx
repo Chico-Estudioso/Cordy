@@ -42,6 +42,7 @@ export type CordyIconName =
     | "globe"
     | "target"
     | "markdown"
+    | "broadcast"
     | "search"
     | "chevronLeft"
     | "chevronRight"
@@ -341,6 +342,15 @@ const ICONS: Record<CordyIconName, ReactNode> = {
             <path d="M12 3.5 13.6 8l4.4 1.6-4.4 1.6L12 15.7l-1.6-4.5L6 9.6 10.4 8 12 3.5Z" />
             <path d="M19 14.5 19.7 17l2.3.8-2.3.8-.7 2.4-.7-2.4-2.3-.8 2.3-.8.7-2.5Z" />
             <path d="M5 2.5 5.5 4l1.5.5-1.5.5L5 6.5 4.5 5 3 4.5 4.5 4 5 2.5Z" />
+        </>
+    ),
+    broadcast: (
+        <>
+            <rect x="3" y="4" width="18" height="13" rx="2" />
+            <path d="M8 21h8" />
+            <path d="M12 17v4" />
+            <path d="M12 13V8" />
+            <path d="m9.5 10.5 2.5-2.5 2.5 2.5" />
         </>
     ),
     shield: (

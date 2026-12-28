@@ -62,6 +62,13 @@ import { notifyUserChangesFlux, notifyUserChangesPatches, renderNotifyUserChange
 import { handleQuestFluxEvent } from "./modules/quests/runtime";
 import { modifyReplyPingMentions, replyPingControlPatches } from "./modules/replyPingControl";
 import { isSplitLargeMessagesActive, splitLargeMessagesPatches } from "./modules/splitLargeMessages";
+import {
+    transmisionesGetStreamAudioBitrate,
+    transmisionesGetVideoCodecs,
+    transmisionesFixAnswer,
+    transmisionesFindPreferredCodec,
+    transmisionesPatches
+} from "./modules/transmisiones";
 import { renderUnreadCountBadge, unreadCountBadgePatches } from "./modules/unreadCountBadge";
 import { renderZipPreview, zipPreviewFileClassName, zipPreviewPatches } from "./modules/zipPreview";
 import { settings } from "./settings";
@@ -108,7 +115,7 @@ for (const [event, handler] of Object.entries(notifyUserChangesFlux)) {
 
 export default definePlugin({
     name: "Cordy",
-    description: "Suite modular de add-ons para Vencord con panel propio para buscar, activar y configurar cada módulo, con Misiones de Discord (Quests), indicador de dispositivo, personalización del icono y colores de Discord, dictado por voz con transcripción y treinta add-ons comunitarias y portadas que se activan por separado.",
+    description: "Suite modular de add-ons para Vencord con panel propio para buscar, activar y configurar cada módulo, con Misiones de Discord (Quests), indicador de dispositivo, personalización del icono y colores de Discord, dictado por voz con transcripción y treinta y una add-ons comunitarias y portadas que se activan por separado, incluida la mejora de transmisiones sin límite de calidad.",
     tags: ["Utility", "Customisation", "Chat", "Voice"],
     searchTerms: [
         "cordy", "panel", "interfaz", "ajustes", "configuracion", "configuración", "modulos", "módulos", "filtros",
@@ -123,6 +130,7 @@ export default definePlugin({
         "exportmessages", "exportar mensajes", "contactos", "downloadallattachments", "descargar adjuntos", "zip",
         "splitlargemessages", "dividir mensajes", "mensajes largos", "recentdmswitcher", "cambiar md", "ctrl tab",
         "voicerejoin", "reconectar", "ignorecalls", "ignorar llamadas", "llamadas",
+        "transmisiones", "stream", "streaming", "transmitir", "compartir pantalla", "calidad", "bitrate", "nitro",
         "contentwarning", "aviso de contenido", "difuminar", "zippreview", "vista previa zip",
         "globalsearch", "búsqueda global", "buscar mensajes", "focusmode", "modo concentración", "concentracion",
         "exporttomarkdown", "markdown", "exportar canal"
@@ -147,6 +155,7 @@ export default definePlugin({
         ...messageLinkTooltipPatches,
         ...exportMessagesPatches,
         ...splitLargeMessagesPatches,
+        ...transmisionesPatches,
         ...ignoreCallsPatches,
         ...contentWarningPatches,
         ...zipPreviewPatches,
@@ -182,6 +191,10 @@ export default definePlugin({
     exportMessagesGetContacts,
     exportMessagesRenderButton,
     isSplitLargeMessagesActive,
+    transmisionesFindPreferredCodec,
+    transmisionesFixAnswer,
+    transmisionesGetStreamAudioBitrate,
+    transmisionesGetVideoCodecs,
     renderIgnore,
     modifyContentWarning,
     renderZipPreview,

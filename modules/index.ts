@@ -39,6 +39,7 @@ import { recentDMSwitcherModule } from "./recentDMSwitcher";
 import { replyPingControlModule } from "./replyPingControl";
 import { onModuleSettingsChange } from "./settingsHooks";
 import { splitLargeMessagesModule } from "./splitLargeMessages";
+import { transmisionesModule } from "./transmisiones";
 import type { CompatibilitySeverity, CordyModule, ModuleConflict } from "./types";
 import { unreadCountBadgeModule } from "./unreadCountBadge";
 import { voiceChatUtilitiesModule } from "./voiceChatUtilities";
@@ -68,6 +69,7 @@ export const modules: CordyModule[] = [
     compactDMBarModule,
     entranceSoundsModule,
     antiRickrollModule,
+    transmisionesModule,
     betterInvitesModule,
     betterPollDetailsModule,
     contentWarningModule,

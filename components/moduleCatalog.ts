@@ -190,6 +190,17 @@ export const MODULE_CATALOG: Record<string, ModuleCatalogEntry> = {
         tags: ["rickroll", "enlaces", "aviso", "musica", "video", "estafa"],
         settings: ["customLinks", "customVideoIds"]
     },
+    transmisiones: {
+        origin: "ported",
+        icon: "broadcast",
+        tags: [
+            "transmisiones", "transmisión", "transmision", "stream", "streaming", "transmitir", "pantalla",
+            "compartir pantalla", "directo", "calidad", "bitrate", "tope", "límite", "limite", "nitro",
+            "screenshare", "screen share", "av1", "h264", "estéreo", "estereo"
+        ],
+        settings: ["transmisionesCalidadNitro", "transmisionesQuitarLimite", "transmisionesAv1"],
+        restart: "full"
+    },
     betterPollDetails: {
         origin: "ported",
         icon: "poll",
