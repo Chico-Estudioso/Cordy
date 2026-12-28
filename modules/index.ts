@@ -11,21 +11,39 @@ import { isCordySettingTrue } from "./compartido/settingsAdapter";
 import { antiRickrollModule } from "./antiRickroll";
 import { betterActivitiesModule } from "./betterActivities";
 import { betterBlockIgnoreModule } from "./betterBlockIgnore";
+import { betterInvitesModule } from "./betterInvites";
+import { betterPollDetailsModule } from "./betterPollDetails";
 import { channelTabsModule } from "./channelTabs";
 import { compactDMBarModule } from "./compactDMBar";
+import { contentWarningModule } from "./contentWarning";
 import { deviceIndicatorModule } from "./deviceIndicator";
 import { dictadoModule } from "./dictado";
+import { downloadAllAttachmentsModule } from "./downloadAllAttachments";
 import { entranceSoundsModule } from "./entranceSounds";
+import { exportMessagesModule } from "./exportMessages";
+import { exportToMarkdownModule } from "./exportToMarkdown";
 import { fakeDeafenModule } from "./fakeDeafen";
+import { findReplyModule } from "./findReply";
+import { focusModeModule } from "./focusMode";
 import { followUserModule } from "./followUser";
+import { globalSearchModule } from "./globalSearch";
 import { hotkeyNavModule } from "./hotkeyNav";
+import { ignoreCallsModule } from "./ignoreCalls";
+import { mediaPlaybackSpeedModule } from "./mediaPlaybackSpeed";
+import { messageLinkTooltipModule } from "./messageLinkTooltip";
 import { minimalCallBarModule } from "./minimalCallBar";
 import { notifyUserChangesModule } from "./notifyUserChanges";
 import { personalizacionModule } from "./personalizacion";
 import { questsModule } from "./quests";
+import { recentDMSwitcherModule } from "./recentDMSwitcher";
+import { replyPingControlModule } from "./replyPingControl";
 import { onModuleSettingsChange } from "./settingsHooks";
+import { splitLargeMessagesModule } from "./splitLargeMessages";
 import type { CompatibilitySeverity, CordyModule, ModuleConflict } from "./types";
+import { unreadCountBadgeModule } from "./unreadCountBadge";
 import { voiceChatUtilitiesModule } from "./voiceChatUtilities";
+import { voiceRejoinModule } from "./voiceRejoin";
+import { zipPreviewModule } from "./zipPreview";
 
 const logger = new Logger("Cordy.Modules");
 
@@ -49,7 +67,25 @@ export const modules: CordyModule[] = [
     betterBlockIgnoreModule,
     compactDMBarModule,
     entranceSoundsModule,
-    antiRickrollModule
+    antiRickrollModule,
+    betterInvitesModule,
+    betterPollDetailsModule,
+    contentWarningModule,
+    downloadAllAttachmentsModule,
+    exportMessagesModule,
+    exportToMarkdownModule,
+    findReplyModule,
+    focusModeModule,
+    globalSearchModule,
+    ignoreCallsModule,
+    mediaPlaybackSpeedModule,
+    messageLinkTooltipModule,
+    recentDMSwitcherModule,
+    replyPingControlModule,
+    splitLargeMessagesModule,
+    unreadCountBadgeModule,
+    voiceRejoinModule,
+    zipPreviewModule
 ];
 
 const runningModules = new Set<string>();

@@ -9,11 +9,6 @@ import definePlugin from "@utils/types";
 
 import CordyPanel from "./components/CordyPanel";
 import { startModules, stopModules } from "./modules";
-import { ControlsToggleButton, compactDMBarPatches } from "./modules/compactDMBar";
-import { entranceSoundsHelpers, entranceSoundsPatches } from "./modules/entranceSounds";
-import { fakeDeafenButton, fakeDeafenPatches } from "./modules/fakeDeafen";
-import { followUserAddIcon, followUserPatches } from "./modules/followUser";
-import { handleQuestFluxEvent } from "./modules/quests/runtime";
 import {
     betterActivitiesPatches,
     patchActivityList,
@@ -29,7 +24,46 @@ import {
     useFilteredReactions,
     wrapMemberListRowHeight
 } from "./modules/betterBlockIgnore";
+import {
+    betterInvitesLurkable,
+    betterInvitesPatches,
+    betterInvitesRenderHeader,
+    betterInvitesRenderTip
+} from "./modules/betterInvites";
+import {
+    betterPollCanShowVoteCounts,
+    betterPollDetailsPatches,
+    betterPollTertiaryAction
+} from "./modules/betterPollDetails";
+import { ControlsToggleButton, compactDMBarPatches } from "./modules/compactDMBar";
+import { contentWarningPatches, modifyContentWarning } from "./modules/contentWarning";
+import { entranceSoundsHelpers, entranceSoundsPatches } from "./modules/entranceSounds";
+import { exportMessagesGetContacts, exportMessagesPatches, exportMessagesRenderButton } from "./modules/exportMessages";
+import { exportToMarkdownPatches } from "./modules/exportToMarkdown";
+import { fakeDeafenButton, fakeDeafenPatches } from "./modules/fakeDeafen";
+import {
+    focusModeActive,
+    focusModeDmWhitelist,
+    focusModePatches,
+    focusModeServerWhitelist,
+    focusModeSetUpdatePrivateChannelReadStateStore,
+    focusModeSetUpdateSortedGuildStore
+} from "./modules/focusMode";
+import { followUserAddIcon, followUserPatches } from "./modules/followUser";
+import { ignoreCallsPatches, renderIgnore } from "./modules/ignoreCalls";
+import { mediaPlaybackSpeedPatches, renderMediaPlaybackSpeed } from "./modules/mediaPlaybackSpeed";
+import {
+    messageLinkForwardTooltip,
+    messageLinkMentionTooltip,
+    messageLinkReplyTooltip,
+    messageLinkTooltipPatches
+} from "./modules/messageLinkTooltip";
 import { notifyUserChangesFlux, notifyUserChangesPatches, renderNotifyUserChangesIndicator } from "./modules/notifyUserChanges";
+import { handleQuestFluxEvent } from "./modules/quests/runtime";
+import { modifyReplyPingMentions, replyPingControlPatches } from "./modules/replyPingControl";
+import { isSplitLargeMessagesActive, splitLargeMessagesPatches } from "./modules/splitLargeMessages";
+import { renderUnreadCountBadge, unreadCountBadgePatches } from "./modules/unreadCountBadge";
+import { renderZipPreview, zipPreviewFileClassName, zipPreviewPatches } from "./modules/zipPreview";
 import { settings } from "./settings";
 
 const logger = new Logger("Cordy");
@@ -74,17 +108,26 @@ for (const [event, handler] of Object.entries(notifyUserChangesFlux)) {
 
 export default definePlugin({
     name: "Cordy",
-    description: "Suite modular de add-ons para Vencord con Misiones de Discord (Quests), indicador de dispositivo, personalización del icono y colores de Discord, dictado por voz con transcripción, y doce add-ons comunitarias adaptadas que se activan por separado.",
+    description: "Suite modular de add-ons para Vencord con Misiones de Discord (Quests), indicador de dispositivo, personalización del icono y colores de Discord, dictado por voz con transcripción y treinta add-ons comunitarias y portadas que se activan por separado.",
     tags: ["Utility", "Customisation", "Chat", "Voice"],
     searchTerms: [
         "cordy", "quests", "misiones", "orbs", "orbes", "suite", "addons", "dispositivo", "device", "plataforma",
         "fakedeafen", "sordera", "voicechatutilities", "betteractivities", "followuser", "notifyuserchanges",
         "channeltabs", "hotkeynav", "minimalcallbar", "betterblockignore", "compactdmbar", "entrancesounds", "antirickroll",
         "personalizacion", "icono", "colores", "paleta", "tema", "theme", "icon", "customizacion", "customization",
-        "dictado", "voz", "voz a texto", "speech", "stt", "whisper", "transcribir", "microfono", "micrófono"
+        "dictado", "voz", "voz a texto", "speech", "stt", "whisper", "transcribir", "microfono", "micrófono",
+        "betterpolldetails", "encuestas", "poll", "unreadcountbadge", "no leidos", "no leídos", "contador",
+        "mediaplaybackspeed", "velocidad", "reproduccion", "reproducción", "replypingcontrol", "ping", "respuestas",
+        "findreply", "buscar respuestas", "betterinvites", "invitaciones", "messagelinktooltip", "vista previa", "enlaces",
+        "exportmessages", "exportar mensajes", "contactos", "downloadallattachments", "descargar adjuntos", "zip",
+        "splitlargemessages", "dividir mensajes", "mensajes largos", "recentdmswitcher", "cambiar md", "ctrl tab",
+        "voicerejoin", "reconectar", "ignorecalls", "ignorar llamadas", "llamadas",
+        "contentwarning", "aviso de contenido", "difuminar", "zippreview", "vista previa zip",
+        "globalsearch", "búsqueda global", "buscar mensajes", "focusmode", "modo concentración", "concentracion",
+        "exporttomarkdown", "markdown", "exportar canal"
     ],
     authors: [{ name: "Chico-Estudioso", id: 144903323n }],
-    dependencies: ["ChatInputButtonAPI"],
+    dependencies: ["ChatInputButtonAPI", "MessagePopoverAPI", "MessageEventsAPI"],
     settings,
     settingsAboutComponent: CordyPanel,
     patches: [
@@ -94,9 +137,22 @@ export default definePlugin({
         ...compactDMBarPatches,
         ...betterBlockIgnorePatches,
         ...entranceSoundsPatches,
-        ...notifyUserChangesPatches
+        ...notifyUserChangesPatches,
+        ...betterPollDetailsPatches,
+        ...unreadCountBadgePatches,
+        ...mediaPlaybackSpeedPatches,
+        ...replyPingControlPatches,
+        ...betterInvitesPatches,
+        ...messageLinkTooltipPatches,
+        ...exportMessagesPatches,
+        ...splitLargeMessagesPatches,
+        ...ignoreCallsPatches,
+        ...contentWarningPatches,
+        ...zipPreviewPatches,
+        ...focusModePatches,
+        ...exportToMarkdownPatches
     ],
-    // Helpers usados por los parches de los módulos comunitarios.
+    // Helpers usados por los parches de los módulos.
     fakeDeafenButton,
     followUserAddIcon,
     patchActivityList,
@@ -111,6 +167,29 @@ export default definePlugin({
     wrapMemberListRowHeight,
     renderNotifyUserChangesIndicator,
     ...entranceSoundsHelpers,
+    betterPollCanShowVoteCounts,
+    betterPollTertiaryAction,
+    renderUnreadCountBadge,
+    renderMediaPlaybackSpeed,
+    modifyReplyPingMentions,
+    betterInvitesRenderTip,
+    betterInvitesRenderHeader,
+    betterInvitesLurkable,
+    messageLinkMentionTooltip,
+    messageLinkReplyTooltip,
+    messageLinkForwardTooltip,
+    exportMessagesGetContacts,
+    exportMessagesRenderButton,
+    isSplitLargeMessagesActive,
+    renderIgnore,
+    modifyContentWarning,
+    renderZipPreview,
+    zipPreviewFileClassName,
+    focusModeActive,
+    focusModeServerWhitelist,
+    focusModeDmWhitelist,
+    focusModeSetUpdateSortedGuildStore,
+    focusModeSetUpdatePrivateChannelReadStateStore,
     start() {
         logger.info("Cordy iniciado.");
         startModules();

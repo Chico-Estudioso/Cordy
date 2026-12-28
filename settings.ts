@@ -1373,6 +1373,428 @@ const baseSettings = definePluginSettings({
         displayName: "AntiRickroll: vídeos personalizados",
         description: "IDs de vídeos de YouTube que se comprobarán como Rickroll, separados por comas.",
         default: ""
+    },
+
+    // ─── Add-ons portadas de Equicord y otras fuentes ────────────────────
+    enableBetterPollDetails: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar BetterPollDetails (detalles de encuestas)",
+        description: "Muestra porcentajes y recuentos de votos en las encuestas antes de votar o de que caduquen, sin impedir votar.",
+        default: false
+    },
+    enableUnreadCountBadge: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar UnreadCountBadge (contador de no leídos)",
+        description: "Muestra insignias con el número de mensajes sin leer en canales e hilos de la lista de canales.",
+        default: false
+    },
+    unreadShowOnMutedChannels: {
+        type: OptionType.BOOLEAN,
+        displayName: "UnreadCountBadge: mostrar en canales silenciados",
+        description: "Muestra el contador de no leídos también en canales e hilos silenciados.",
+        default: false
+    },
+    unreadNotificationCountLimit: {
+        type: OptionType.BOOLEAN,
+        displayName: "UnreadCountBadge: limitar a +99",
+        description: "Muestra «+99» en lugar de la cifra real cuando hay más de 99 mensajes sin leer.",
+        default: false
+    },
+    enableMediaPlaybackSpeed: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar MediaPlaybackSpeed (velocidad de reproducción)",
+        description: "Permite cambiar la velocidad de mensajes de voz, audios y vídeos, y fijar una velocidad inicial.",
+        default: false
+    },
+    mediaDefaultVoiceMessageSpeed: {
+        type: OptionType.SLIDER,
+        displayName: "MediaPlaybackSpeed: velocidad de mensajes de voz",
+        description: "Velocidad inicial aplicada al reproducir un mensaje de voz.",
+        default: 1,
+        markers: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5],
+        stickToMarkers: true
+    },
+    mediaDefaultVideoSpeed: {
+        type: OptionType.SLIDER,
+        displayName: "MediaPlaybackSpeed: velocidad de vídeos",
+        description: "Velocidad inicial aplicada a los vídeos.",
+        default: 1,
+        markers: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5],
+        stickToMarkers: true
+    },
+    mediaDefaultAudioSpeed: {
+        type: OptionType.SLIDER,
+        displayName: "MediaPlaybackSpeed: velocidad de audios",
+        description: "Velocidad inicial aplicada a los audios.",
+        default: 1,
+        markers: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5],
+        stickToMarkers: true
+    },
+    enableReplyPingControl: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar ReplyPingControl (ping en respuestas)",
+        description: "Controla cuándo recibes un ping al responder a tus mensajes, con listas de permitidos y bloqueados.",
+        default: false
+    },
+    replyPingAlwaysOnReply: {
+        type: OptionType.BOOLEAN,
+        displayName: "ReplyPingControl: avisar siempre en respuestas",
+        description: "Recibe siempre un ping cuando alguien responda a un mensaje tuyo, salvo que esté en la lista de bloqueados.",
+        default: false
+    },
+    replyPingWhitelist: {
+        type: OptionType.STRING,
+        displayName: "ReplyPingControl: lista de permitidos",
+        description: "IDs de usuario separados por comas de quienes siempre quieres recibir ping al responder.",
+        default: ""
+    },
+    replyPingBlacklist: {
+        type: OptionType.STRING,
+        displayName: "ReplyPingControl: lista de bloqueados",
+        description: "IDs de usuario separados por comas de quienes nunca quieres recibir ping al responder.",
+        default: ""
+    },
+    enableFindReply: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar FindReply (buscar respuestas)",
+        description: "Añade al menú del mensaje un botón para saltar a la primera respuesta y recorrer las demás.",
+        default: false
+    },
+    findReplyIncludePings: {
+        type: OptionType.BOOLEAN,
+        displayName: "FindReply: incluir menciones",
+        description: "Considera también respuestas los mensajes posteriores que mencionan directamente al autor.",
+        default: false
+    },
+    findReplyIncludeAuthor: {
+        type: OptionType.BOOLEAN,
+        displayName: "FindReply: incluir respuestas al autor",
+        description: "Considera también respuestas los mensajes posteriores que responden a cualquier mensaje del mismo autor.",
+        default: false
+    },
+    findReplyHideButtonIfNoReply: {
+        type: OptionType.BOOLEAN,
+        displayName: "FindReply: ocultar botón sin respuestas",
+        description: "Oculta el botón del menú cuando no se encuentra ninguna respuesta para el mensaje.",
+        default: true
+    },
+    enableBetterInvites: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar BetterInvites (invitaciones mejoradas)",
+        description: "Muestra la caducidad y quién envió una invitación, su perfil y permite explorar servidores descubribles antes de unirte.",
+        default: false
+    },
+    enableMessageLinkTooltip: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar MessageLinkTooltip (vista previa de mensajes)",
+        description: "Muestra una vista previa del mensaje al pasar el ratón por enlaces a mensajes, respuestas y mensajes reenviados.",
+        default: false
+    },
+    messageLinkOnLink: {
+        type: OptionType.BOOLEAN,
+        displayName: "MessageLinkTooltip: enlaces a mensajes",
+        description: "Muestra la vista previa al pasar el ratón por enlaces a mensajes.",
+        default: true
+    },
+    messageLinkOnReply: {
+        type: OptionType.BOOLEAN,
+        displayName: "MessageLinkTooltip: respuestas",
+        description: "Muestra la vista previa al pasar el ratón por las respuestas.",
+        default: true
+    },
+    messageLinkOnForward: {
+        type: OptionType.BOOLEAN,
+        displayName: "MessageLinkTooltip: reenvíos",
+        description: "Muestra la vista previa al pasar el ratón por los mensajes reenviados.",
+        default: true
+    },
+    messageLinkDisplay: {
+        type: OptionType.SELECT,
+        displayName: "MessageLinkTooltip: estilo de vista previa",
+        description: "Estilo de visualización del mensaje en la vista previa.",
+        options: [
+            { label: "Igual que el mensaje", value: "auto", default: true },
+            { label: "Compacto", value: "compact" },
+            { label: "Cómodo", value: "cozy" }
+        ]
+    },
+    enableExportMessages: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar ExportMessages (exportar mensajes)",
+        description: "Añade al menú contextual de los mensajes la opción de exportarlos a un archivo de texto.",
+        default: false
+    },
+    exportMessagesOpenFileAfterExport: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportMessages: mostrar archivo exportado",
+        description: "Intenta abrir la carpeta del archivo exportado al terminar, en la versión de escritorio.",
+        default: true
+    },
+    exportMessagesExportContacts: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportMessages: exportar contactos",
+        description: "Añade un botón en la pestaña Amigos para copiar tu lista de amigos y solicitudes. Requiere recargar Discord.",
+        default: false
+    },
+    enableDownloadAllAttachments: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar DownloadAllAttachments (descargar adjuntos)",
+        description: "Añade un botón al menú del mensaje para descargar todos sus adjuntos en un ZIP.",
+        default: false
+    },
+    downloadAllFileTypes: {
+        type: OptionType.BOOLEAN,
+        displayName: "DownloadAllAttachments: incluir archivos no multimedia",
+        description: "Añade la URL original del adjunto como alternativa cuando falla el proxy de Discord, necesaria para algunos archivos que no son imágenes, vídeos ni audio. Actívalo solo si confías en el remitente.",
+        default: false
+    },
+    enableSplitLargeMessages: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar SplitLargeMessages (dividir mensajes largos)",
+        description: "Divide automáticamente los mensajes que superan el límite de Discord en varios mensajes.",
+        default: false
+    },
+    splitSendDelay: {
+        type: OptionType.SLIDER,
+        displayName: "SplitLargeMessages: retraso entre partes (s)",
+        description: "Retraso mínimo entre cada fragmento enviado.",
+        default: 1,
+        markers: [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10],
+        stickToMarkers: true
+    },
+    splitMode: {
+        type: OptionType.SELECT,
+        displayName: "SplitLargeMessages: punto de corte preferido",
+        description: "Preferencia al dividir un mensaje en varios fragmentos.",
+        options: [
+            { label: "Saltos de línea", value: "newlines", default: true },
+            { label: "Espacios", value: "spaces" },
+            { label: "Carácter estricto", value: "characters" }
+        ]
+    },
+    splitInSlowmode: {
+        type: OptionType.BOOLEAN,
+        displayName: "SplitLargeMessages: dividir en modo lento",
+        description: "Permite dividir mensajes en canales con modo lento si su duración no supera el máximo configurado.",
+        default: false
+    },
+    slowmodeMax: {
+        type: OptionType.SLIDER,
+        displayName: "SplitLargeMessages: modo lento máximo (s)",
+        description: "Duración máxima del modo lento permitida para dividir mensajes.",
+        default: 5,
+        markers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30],
+        stickToMarkers: true
+    },
+    enableRecentDMSwitcher: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar RecentDMSwitcher (cambiar entre MD recientes)",
+        description: "Permite alternar con Ctrl+Tab entre los mensajes directos usados recientemente (Ctrl+Mayús+Tab al revés).",
+        default: false
+    },
+    rdmsVisualStyle: {
+        type: OptionType.SELECT,
+        displayName: "RecentDMSwitcher: indicador visual",
+        description: "Cómo se muestra el indicador mientras cambias entre conversaciones.",
+        options: [
+            { label: "Superposición (estilo Alt+Tab)", value: "overlay", default: true },
+            { label: "Aviso emergente", value: "toast" },
+            { label: "Desactivado", value: "off" }
+        ]
+    },
+    rdmsOverlayMode: {
+        type: OptionType.SELECT,
+        displayName: "RecentDMSwitcher: contenido de la superposición",
+        description: "Qué muestra la superposición al cambiar de conversación.",
+        options: [
+            { label: "Fila de recientes", value: "row", default: true },
+            { label: "Solo el actual", value: "current" }
+        ]
+    },
+    rdmsAmountOfUsers: {
+        type: OptionType.SLIDER,
+        displayName: "RecentDMSwitcher: cantidad de usuarios",
+        description: "Número máximo de conversaciones recientes que se guardan.",
+        default: 20,
+        markers: [10, 20, 30, 40, 50],
+        stickToMarkers: true
+    },
+    rdmsOverlayRowLength: {
+        type: OptionType.SLIDER,
+        displayName: "RecentDMSwitcher: longitud de la fila",
+        description: "Número de conversaciones recientes visibles en la fila de la superposición.",
+        default: 5,
+        markers: [3, 4, 5, 6, 7],
+        stickToMarkers: true
+    },
+    rdmsOverlayShowAvatars: {
+        type: OptionType.BOOLEAN,
+        displayName: "RecentDMSwitcher: mostrar avatares",
+        description: "Muestra los avatares en la superposición.",
+        default: true
+    },
+    rdmsToastDurationMs: {
+        type: OptionType.SLIDER,
+        displayName: "RecentDMSwitcher: duración del aviso (ms)",
+        description: "Tiempo que permanece visible el aviso emergente.",
+        default: 600,
+        markers: [300, 500, 600, 800, 1000, 1500, 2000],
+        stickToMarkers: true
+    },
+    enableVoiceRejoin: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar VoiceRejoin (reconectar a voz)",
+        description: "Vuelve a entrar automáticamente en la llamada o canal de voz anterior al reiniciar Discord.",
+        default: false
+    },
+    voiceRejoinDelay: {
+        type: OptionType.SLIDER,
+        displayName: "VoiceRejoin: retraso antes de reconectar (s)",
+        description: "Segundos de espera antes de intentar volver al canal de voz.",
+        default: 2,
+        markers: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        stickToMarkers: true
+    },
+    voiceRejoinTimeout: {
+        type: OptionType.SLIDER,
+        displayName: "VoiceRejoin: caducidad del intento (s)",
+        description: "No intenta reconectar si han pasado más segundos desde la desconexión.",
+        default: 30,
+        markers: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120],
+        stickToMarkers: true
+    },
+    voiceRejoinPreventMode: {
+        type: OptionType.SELECT,
+        displayName: "VoiceRejoin: evitar llamadas terminadas",
+        description: "Evita reconectar si la llamada terminó o el canal ya no existe, según el tipo de conversación.",
+        options: [
+            { label: "Nunca", value: "none" },
+            { label: "Solo MD", value: "dms" },
+            { label: "Solo servidores", value: "servers" },
+            { label: "MD y servidores", value: "both", default: true }
+        ]
+    },
+    voiceRejoinApplyOnlyToDms: {
+        type: OptionType.BOOLEAN,
+        displayName: "VoiceRejoin: solo mensajes directos",
+        description: "Aplica la reconexión automática solo a llamadas privadas y grupos.",
+        default: false
+    },
+    enableIgnoreCalls: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar IgnoreCalls (ignorar llamadas)",
+        description: "Permite ignorar temporal o permanentemente llamadas de usuarios concretos o grupos.",
+        default: false
+    },
+    ignoreCallsPermanentlyIgnoredUsers: {
+        type: OptionType.STRING,
+        displayName: "IgnoreCalls: canales ignorados permanentemente",
+        description: "IDs de usuario o de grupo separados por comas cuyas llamadas se ignorarán siempre.",
+        default: ""
+    },
+    enableContentWarning: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar ContentWarning (aviso de contenido)",
+        description: "Difumina los mensajes que contienen palabras o frases configuradas hasta que pasas el ratón o haces clic.",
+        default: false
+    },
+    contentWarningWords: {
+        type: OptionType.STRING,
+        displayName: "ContentWarning: palabras o frases",
+        description: "Palabras o frases que activan el difuminado, separadas por comas.",
+        default: ""
+    },
+    contentWarningOnClick: {
+        type: OptionType.BOOLEAN,
+        displayName: "ContentWarning: revelar solo con clic",
+        description: "Muestra el contenido oculto solo al hacer clic en lugar de al pasar el ratón.",
+        default: false
+    },
+    enableZipPreview: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar ZipPreview (vista previa de ZIP)",
+        description: "Muestra el contenido de los archivos ZIP adjuntos en los mensajes.",
+        default: false
+    },
+    enableGlobalSearch: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar Global Search (búsqueda global)",
+        description: "Añade un botón en la barra del chat para buscar mensajes en todos tus MD, grupos o servidores.",
+        default: false
+    },
+    enableFocusMode: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar FocusMode (modo concentración)",
+        description: "Oculta y silencia todos los servidores y mensajes directos excepto los incluidos en las listas blancas.",
+        default: false
+    },
+    focusModeServerWhitelist: {
+        type: OptionType.STRING,
+        displayName: "FocusMode: servidores permitidos",
+        description: "IDs de servidor separados por comas que se mantienen visibles en modo concentración.",
+        default: ""
+    },
+    focusModeDmWhitelist: {
+        type: OptionType.STRING,
+        displayName: "FocusMode: canales privados permitidos",
+        description: "IDs de MD o grupos separados por comas que se mantienen visibles en modo concentración.",
+        default: ""
+    },
+    enableExportToMarkdown: {
+        type: OptionType.BOOLEAN,
+        displayName: "Activar ExportToMarkdown (exportar a Markdown)",
+        description: "Exporta todo el historial de un canal a un archivo Markdown desde su menú contextual.",
+        default: false
+    },
+    exportMarkdownIncludeEmbeds: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportToMarkdown: incluir embeds",
+        description: "Incluye el contenido de los embeds en la exportación.",
+        default: true
+    },
+    exportMarkdownIncludeReactions: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportToMarkdown: incluir reacciones",
+        description: "Incluye las reacciones de cada mensaje en la exportación.",
+        default: true
+    },
+    exportMarkdownIncludeAttachments: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportToMarkdown: incluir adjuntos",
+        description: "Incluye las URL de los adjuntos en la exportación.",
+        default: true
+    },
+    exportMarkdownIncludeEditHistory: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportToMarkdown: incluir historial de ediciones",
+        description: "Incluye el historial de ediciones si está disponible localmente mediante MessageLogger.",
+        default: true
+    },
+    exportMarkdownIncludePinIndicator: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportToMarkdown: marcar mensajes fijados",
+        description: "Marca con un indicador los mensajes fijados.",
+        default: true
+    },
+    exportMarkdownIncludeSystemMessages: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportToMarkdown: incluir mensajes del sistema",
+        description: "Incluye mensajes de unión, mejoras, fijados y otros mensajes del sistema.",
+        default: true
+    },
+    exportMarkdownBatchDelay: {
+        type: OptionType.SLIDER,
+        displayName: "ExportToMarkdown: retraso entre peticiones (ms)",
+        description: "Retraso entre lotes al pedir mensajes a Discord. Valores menores son más rápidos pero con más riesgo de límite.",
+        default: 600,
+        markers: [200, 400, 600, 800, 1000, 1500, 2000],
+        stickToMarkers: true
+    },
+    exportMarkdownDebugMode: {
+        type: OptionType.BOOLEAN,
+        displayName: "ExportToMarkdown: registro de depuración",
+        description: "Escribe registros de depuración en un archivo local para diagnosticar problemas.",
+        default: false
     }
 });
 
