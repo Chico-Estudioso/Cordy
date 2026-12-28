@@ -53,7 +53,7 @@ El ciclo normal es este:
    - Ejecuta `pnpm inject` si es la **primera vez**, si has **actualizado o reinstalado Discord o Vencord**, o si has perdido el parche. Después reinicia Discord.
    - Si tras reiniciar no ves los cambios, ejecuta `pnpm inject` y vuelve a reiniciar Discord.
 
-5. **Prueba en Discord**: activa el plugin **Cordy** en Ajustes → Vencord → Plugins y entra en sus ajustes para abrir las pestañas de los módulos.
+5. **Prueba en Discord**: activa el plugin **Cordy** en Ajustes → Vencord → Plugins y pulsa su engranaje para abrir el panel de Cordy.
 
 ## ¿Cuándo hace falta cada comando?
 
@@ -81,12 +81,26 @@ El ciclo normal es este:
 
 Los nombres expuestos en `VencordNative.pluginHelpers.Cordy` son los exports del `native.ts` raíz: `discordSaysAchievement`, `dictadoTranscribe`, `fetchDiscordAttachment`, `initLog` y `debugLog`. Los wrappers raíz validan el remitente y los argumentos antes de llamar al código del módulo.
 
+## Probar el panel de Cordy
+
+El panel es la puerta de entrada a todos los módulos. Tras copiar y compilar los cambios, reinicia Discord y abre Ajustes → Vencord → Plugins → engranaje de **Cordy**:
+
+1. **Cabecera y estadísticas**: comprueba que el logo, el contador de módulos activos, la barra de progreso y los avisos pendientes coinciden con el estado real de los módulos.
+2. **Búsqueda**: escribe parte del nombre de un módulo (por ejemplo «dictado» o «misiones»), una etiqueta o el nombre de un ajuste; prueba también sin tildes y en mayúsculas. El botón de limpiar debe vaciar la búsqueda.
+3. **Filtros**: alterna los filtros de origen (**Propios**, **Comunidad**, **Portadas**) y de estado (**Todos**, **Activos**, **Inactivos**) y comprueba que los contadores, los grupos y la lista vacía con «Limpiar filtros» funcionan.
+4. **Lista e interruptores**: activa y desactiva un módulo desde la fila y desde la ficha; comprueba que el estado se sincroniza en ambos sitios, que el módulo arranca o se detiene al instante y que el cambio persiste tras cerrar y volver a abrir el panel.
+5. **Ficha y ajustes**: selecciona varios módulos y revisa sus etiquetas de origen y recarga, la sección desplegable de ajustes y los controles: interruptores, selección segmentada/desplegable, texto y contraseña (mostrar/ocultar), texto multilínea, números con rango, deslizantes y colores. Cambia valores, cierra y reabre el panel y confirma que se conservan.
+6. **Paneles propios**: en **Personalización** debe verse la vista previa y todos sus controles sin una sección genérica duplicada; en **Dictado por voz**, el formulario de proveedor/clave/modelo completo; en **Misiones**, la lista y sus ajustes genéricos; en el resto, notas, créditos/licencias y contenido adicional.
+7. **Compatibilidad**: activa temporalmente un módulo con conflicto o un plugin en conflicto y comprueba la sección desplegable, los botones **Desactivar módulo** y **Aplicar configuración de menos conflictos**, y que el aviso desaparece al resolverlo.
+8. **Vencord estándar**: confirma que en el modal solo aparece el panel de Cordy y no cientos de ajustes crudos, que el engranaje sigue disponible en la tarjeta del plugin y que los cambios hechos en el panel se guardan en las claves de siempre.
+9. **Ventana estrecha y accesibilidad**: reduce la anchura del modal o de la ventana y comprueba que la lista y la ficha se apilan sin cortes, que el foco es visible con teclado y que los interruptores responden a Espacio/Intro.
+
 ## Probar el módulo Personalización
 
 **Personalización** no aplica parches estáticos: inyecta CSS y decora el icono de Inicio en tiempo de ejecución, así que los cambios de ajustes se ven en caliente sin ejecutar `pnpm inject` ni recargar Discord. Para probarlo:
 
 1. Copia el plugin y compila (`./scripts/instalar.sh /ruta/a/Vencord` y `pnpm build` dentro de Vencord) tras cambiar el código del módulo.
-2. Reinicia Discord por completo una vez si el `dist/` acaba de actualizarse y abre Ajustes → Vencord → Plugins → Cordy → **Personalización** (o activa `enablePersonalizacion`).
+2. Reinicia Discord por completo una vez si el `dist/` acaba de actualizarse y abre el panel de Cordy (Ajustes → Vencord → Plugins → engranaje de **Cordy**) → **Personalización** (o activa `enablePersonalizacion` desde su interruptor).
 3. Comprueba que el módulo empieza desactivado y que el panel permite previsualizar sin alterar Discord. Al activarlo, prueba plantillas, imagen propia, color, escala, brillo, animaciones, capas y emoji; en colores, prueba una paleta, el modo personalizado con los diez colores, el degradado, el redondeo y el CSS propio.
 4. Verifica que al desactivar el módulo desaparecen el `<style id="cordy-personalizacion-runtime">`, los atributos `data-cordy-home-icon` / `data-cordy-icon-host-position` / `data-cordy-icon-animation` y las capas `.cordy-icon-overlay-layer`, y que el icono vuelve al aspecto original.
 5. Si el icono no cambia, comprueba en las herramientas de desarrollo que la barra de servidores sigue usando `data-list-item-id="guildsnav___home"` y clases `homeIcon_`; si Discord cambió esos selectores hay que adaptar `modules/personalizacion/index.tsx`. Si usas `ClientTheme` u otro plugin de temas, activa solo uno para los colores base: el panel mostrará el aviso de compatibilidad.
@@ -99,7 +113,7 @@ El CSS del panel y de las capas vive en `modules/personalizacion/style.css`; tra
 
 1. Ejecuta `./scripts/instalar.sh /ruta/a/Vencord` y, dentro de Vencord, `pnpm test:ts`, `pnpm lint`, `pnpm fmt:check` y `pnpm build`.
 2. Reinicia Discord por completo. Si el helper nativo no aparece, ejecuta `pnpm inject` y vuelve a reiniciar.
-3. Abre Ajustes → Vencord → Plugins → Cordy → **Dictado por voz**. Comprueba que empieza activado y que el panel muestra el estado del proveedor.
+3. Abre el panel de Cordy (Ajustes → Vencord → Plugins → engranaje de **Cordy**), selecciona **Dictado por voz** y, si hace falta, actívalo con el interruptor de la ficha. Comprueba que empieza activado y que el panel muestra el estado del proveedor.
 4. Configura un proveedor:
    - **OpenAI**: clave de `platform.openai.com/api-keys` y modelo vacío (`gpt-4o-mini-transcribe`) o `gpt-4o-transcribe`/`whisper-1`.
    - **Groq**: clave de `console.groq.com/keys` y modelo vacío (`whisper-large-v3-turbo`).

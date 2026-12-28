@@ -6,6 +6,40 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 Sin cambios pendientes de publicar.
 
+## [v0.7.0] - 2026-12-28
+
+### Añadido
+
+- Nuevo panel propio de Cordy (Ajustes → Vencord → Plugins → engranaje de **Cordy**), pensado para encontrar, activar y configurar módulos sin perderse entre cientos de ajustes:
+  - Cabecera con logo, número de módulos activos, avisos pendientes y barra de progreso.
+  - Búsqueda instantánea por nombre, descripción, etiqueta y nombre/descripción de cualquier ajuste, ignorando mayúsculas y tildes.
+  - Filtros por origen (**propios**, **comunidad** y **portadas**) y por estado (**todos**, **activos** e **inactivos**), con contadores y botón para limpiar filtros.
+  - Lista agrupada por origen con icono, nombre, descripción breve e interruptor accesible para activar o desactivar cada módulo sin abrir su ficha.
+  - Ficha del módulo con etiqueta de origen, avisos de recarga, estado del interruptor, sección desplegable de ajustes y cuerpo específico del módulo.
+  - Controles propios en español para ajustes booleanos (interruptores), selección (botones segmentados o desplegable), texto y contraseña (con mostrar/ocultar), texto multilínea, números con validación de rango, deslizantes con valor actual y colores (selector + hexadecimal).
+  - Paneles propios de **Personalización** y **Dictado por voz** integrados sin duplicar sus ajustes genéricos; **Misiones**, **Dispositivo** y el resto conservan sus notas, compatibilidad, controles adicionales, atribución y licencias.
+- Archivos nuevos `components/CordyPanel.css`, `components/CordySwitch.tsx`, `components/ModuleSettings.tsx`, `components/moduleCatalog.ts` y `components/icons.tsx`.
+- Sección de compatibilidad desplegable con estado de cada aviso, botones para desactivar el módulo implicado y acción global para aplicar una configuración de menos conflictos.
+
+### Cambios
+
+- `settings.ts` oculta los controles crudos de Vencord (`hidden: true`) para que todos los ajustes se editen desde el panel de Cordy. Se añade el ancla visible `panelAnchor` de tipo `OptionType.CUSTOM` para conservar el engranaje del plugin en Vencord; los ajustes siguen guardándose en las mismas claves, con los mismos valores por defecto y los mismos `onChange`.
+- `modules/compartido/panel.tsx` deja de repetir cabecera, estado e interruptor; conserva los detalles ampliados, notas, créditos/licencias y contenido adicional de cada módulo.
+- Los paneles de **Misiones**, **Dispositivo**, **Personalización** y **Dictado por voz** se simplifican para no duplicar título, estado ni botones de activación; conservan sus avisos y funcionalidad.
+- `components/CordyPanel.tsx` se reescribe con la nueva interfaz reactiva y `index.tsx` amplía sus términos de búsqueda con «panel», «interfaz», «ajustes», «módulos» y «filtros».
+- Documentación actualizada en `README.md` (sección «Panel de Cordy», uso, estructura de archivos y desarrollo), `CHANGELOG.md` y `DESARROLLO.md` (prueba recomendada del panel).
+
+### Seguridad y compatibilidad
+
+- No se modifica ningún módulo funcional, valor por defecto, clave de ajuste, parche de Vencord ni script de instalación. Las add-ons comunitarias y portadas siguen desactivadas por defecto y **Dictado por voz** sigue activado por defecto.
+- Cordy sigue sin registrar plugins adicionales ni modificar otros plugins; el panel solo usa APIs públicas de Vencord (`useSettings`/`settings.use`, `settings.store`, `getActiveConflicts`, `isPluginEnabled`) y componentes propios.
+- Se conservan la atribución, los avisos de copyright y las licencias originales de todas las add-ons.
+
+### Verificación
+
+- Ejecutados con éxito `./scripts/instalar.sh`, `pnpm test:ts`, `pnpm lint`, `pnpm fmt:check` y `pnpm build` sobre Vencord.
+- La comprobación visual manual en Discord queda pendiente de realizarla en un entorno con la app abierta; se recomienda repasar búsqueda, filtros, interruptores, ajustes de cada tipo, conflictos, paneles propios y guardado al cambiar de módulo o reiniciar.
+
 ## [v0.6.0] - 2026-12-28
 
 ### Añadido

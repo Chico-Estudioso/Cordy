@@ -9,9 +9,23 @@ Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). 
 
 ## Estado
 
-- Versión actual: **v0.6.0** (2026-12-28).
+- Versión actual: **v0.7.0** (2026-12-28).
 - Módulos incluidos: **34** en total: **Misiones** (`quests`), **Dispositivo** (`device-indicator`), **Personalización** (`personalizacion`), **Dictado por voz** (`dictado`), las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`) y las **dieciocho add-ons portadas** (`BetterPollDetails`, `UnreadCountBadge`, `MediaPlaybackSpeed`, `ReplyPingControl`, `FindReply`, `BetterInvites`, `MessageLinkTooltip`, `ExportMessages`, `DownloadAllAttachments`, `SplitLargeMessages`, `RecentDMSwitcher`, `VoiceRejoin`, `IgnoreCalls`, `ContentWarning`, `ZipPreview`, `Global Search`, `FocusMode` y `ExportToMarkdown`).
 - Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord y entre módulos propios.
+- Panel propio de Cordy con búsqueda, filtros por origen y estado, lista de módulos con interruptores, ficha detallada y controles de ajustes integrados.
+
+## Panel de Cordy
+
+Abre Ajustes → Vencord → Plugins y pulsa el engranaje de **Cordy** para entrar en su panel. Todos los controles de Cordy se editan ahí; los ajustes crudos de Vencord se ocultan para no mostrar cientos de campos sueltos, pero se guardan exactamente en las mismas claves de `settings.ts` y conservan sus valores por defecto.
+
+- **Cabecera**: muestra el número de módulos activos, un resumen de avisos pendientes y una barra de progreso de activación.
+- **Compatibilidad**: si hay solapamientos con otros plugins o entre módulos de Cordy, aparece una sección desplegable con el motivo, la recomendación, el estado del módulo y botones para desactivar el módulo implicado o aplicar una configuración de menos conflictos.
+- **Búsqueda y filtros**: busca por nombre, descripción, etiqueta o nombre/descripción de cualquier ajuste; filtra por origen (**propios**, **comunidad** o **portadas**) y por estado (**todos**, **activos** o **inactivos**). El contador de cada filtro se actualiza al momento.
+- **Lista de módulos**: agrupa los módulos por origen, muestra su icono, nombre y descripción breve, y permite activarlos o desactivarlos con el interruptor de cada fila sin salir de la lista.
+- **Ficha del módulo**: muestra el icono, la etiqueta de origen, el estado, los avisos de recarga y el interruptor principal. Debajo se explican las advertencias del módulo, sus ajustes propios y el contenido específico de su panel.
+- **Ajustes legibles**: los ajustes booleanos usan interruptores; los de selección usan botones segmentados o desplegables; los numéricos y deslizantes muestran rango y valor actual; los de color combinan selector y campo hexadecimal; las claves y textos largos se pueden mostrar u ocultar. Todos los cambios se guardan al instante.
+- **Paneles propios**: **Personalización** y **Dictado por voz** conservan sus controles completos (vista previa, paleta, capas, proveedor, clave, modelo…) sin duplicar ajustes genéricos. **Misiones**, **Dispositivo** y el resto de módulos muestran sus ajustes en la ficha y sus notas, créditos, atribución y controles adicionales en el cuerpo del módulo.
+- **Accesibilidad y diseño adaptable**: interruptores y botones tienen etiquetas y foco visibles, el panel se adapta a contenedores estrechos y respeta `prefers-reduced-motion`. Los créditos, licencias y avisos de cada add-on se mantienen visibles en su ficha.
 
 ## Módulo Misiones
 
@@ -70,7 +84,7 @@ Añade junto a cada mensaje un indicador de la plataforma que su autor está usa
 
 ## Módulo Personalización
 
-El módulo **Personalización** (`personalizacion`, ajuste `enablePersonalizacion`) viene **desactivado por defecto** y permite cambiar dos cosas por separado, con una **vista previa en vivo** en su pestaña del panel de Cordy. Mientras está desactivado, el panel sirve como taller de diseño, pero no modifica Discord ni inyecta estilos.
+El módulo **Personalización** (`personalizacion`, ajuste `enablePersonalizacion`) viene **desactivado por defecto** y permite cambiar dos cosas por separado, con una **vista previa en vivo** en su ficha del panel de Cordy. Mientras está desactivado, el panel sirve como taller de diseño, pero no modifica Discord ni inyecta estilos.
 
 ### Icono de Inicio de Discord
 
@@ -119,7 +133,7 @@ El endpoint personalizado debe aceptar `POST` multipart en `/audio/transcription
 
 ## Add-ons comunitarias incluidas
 
-Las doce add-ons comunitarias se integraron como módulos `CordyModule` independientes, con su propio ajuste `enable*` y sin registrar plugins adicionales en Vencord. Todas están **desactivadas por defecto** para que la instalación sea conservadora: actívalas una a una desde su pestaña en Cordy o desde Ajustes → Vencord → Plugins → Cordy.
+Las doce add-ons comunitarias se integraron como módulos `CordyModule` independientes, con su propio ajuste `enable*` y sin registrar plugins adicionales en Vencord. Todas están **desactivadas por defecto** para que la instalación sea conservadora: actívalas una a una desde su ficha en el panel de Cordy o desde su interruptor en la lista de módulos.
 
 - Cada módulo limpia sus oyentes, menús, adornos, temporizadores, parches en tiempo de ejecución y APIs propias en `stop()`.
 - Los ajustes internos de NotifyUserChanges, ChannelTabs, CompactDMBar y FollowUser necesarios para recordar datos se guardan en claves ocultas de Cordy (`hidden: true`).
@@ -144,7 +158,7 @@ Las doce add-ons comunitarias se integraron como módulos `CordyModule` independ
 
 ## Add-ons portadas de Vencord, Equicord y otros proyectos
 
-Las dieciocho add-ons portadas se integraron como módulos `CordyModule` independientes, con su propio ajuste `enable*` y sin registrar plugins adicionales en Vencord. Todas están **desactivadas por defecto** y se activan una a una desde su pestaña en Cordy o desde Ajustes → Vencord → Plugins → Cordy. Se conservan los autores originales, la atribución y la licencia de cada proyecto en las cabeceras de los archivos, en los paneles de créditos y en esta tabla.
+Las dieciocho add-ons portadas se integraron como módulos `CordyModule` independientes, con su propio ajuste `enable*` y sin registrar plugins adicionales en Vencord. Todas están **desactivadas por defecto** y se activan una a una desde su ficha en el panel de Cordy o desde su interruptor en la lista de módulos. Se conservan los autores originales, la atribución y la licencia de cada proyecto en las cabeceras de los archivos, en los paneles de créditos y en esta tabla.
 
 - Los módulos que usan parches estáticos están declarados en `index.tsx` y sus helpers consultan el estado del módulo en tiempo real, por lo que pueden activarse y desactivarse sin recargar salvo donde se indica.
 - Los módulos con código en el proceso principal incluyen su propio `native.ts` dentro de la carpeta del módulo; los wrappers del `native.ts` raíz validan el remitente de Discord y los argumentos antes de delegar en ese código.
@@ -178,7 +192,7 @@ Las dieciocho add-ons portadas se integraron como módulos `CordyModule` indepen
 
 ## Compatibilidad y menos conflictos
 
-Cordy no pisa ni desactiva otros plugins. Cada módulo se puede activar o desactivar desde Ajustes → Vencord → Plugins → Cordy o desde su propia pestaña en el panel de Cordy. El panel muestra una sección de **Compatibilidad con otros plugins** con los solapamientos activos:
+Cordy no pisa ni desactiva otros plugins. Cada módulo se puede activar o desactivar desde el interruptor de la lista, desde su ficha en el panel de Cordy o desde su ajuste `enable*`. El panel muestra una sección de **Compatibilidad con otros plugins** con los solapamientos activos:
 
 - **Misiones** avisa si detecta plugins de misiones no oficiales activos (`OrionQuests`, `Questify`, `KornolQuest`, `DiscordQuestCompleter`, `BypassQuests`, `DiscordQuests`, `QuestCompleter`), porque podrían duplicar heartbeats o competir por las mismas misiones.
 - **Dispositivo** avisa si `PlatformIndicators` está activo y puede duplicar los iconos en mensajes.
@@ -237,8 +251,8 @@ Después ejecuta `pnpm test:ts`, `pnpm build` y `pnpm inject` dentro de Vencord.
 ### Uso
 
 1. Abre Discord con Vencord y activa el plugin **Cordy** en Ajustes → Vencord → Plugins.
-2. Entra en los ajustes del plugin **Cordy** para ver el panel de la suite.
-3. Abre la pestaña **Misiones** y pulsa **Actualizar lista** si acabas de abrir Discord.
+2. Pulsa el engranaje de **Cordy** para abrir su panel. Puedes buscar «Misiones» en la lista o filtrar por **Propios** para encontrarlo; su interruptor aparece en la fila y en la cabecera de su ficha.
+3. Selecciona **Misiones** y pulsa **Actualizar lista** si acabas de abrir Discord.
 4. Pulsa **Completar misión** en la misión deseada y espera a que termine.
 5. Cuando figure como completada, pulsa **Reclamar recompensa**.
 6. Revisa tu inventario o perfil de Discord para confirmar la recompensa (Orbs, decoración, etc.).
@@ -247,7 +261,7 @@ Si la lista indica que no se pudo leer la tienda de misiones, abre la página de
 
 ## Configuración
 
-Los ajustes están en Ajustes → Vencord → Plugins → Cordy. Los valores por defecto son conservadores, salvo **Dictado por voz**, que viene activado por defecto.
+Los ajustes se editan en el panel de Cordy (Ajustes → Vencord → Plugins → engranaje de Cordy), en la ficha del módulo correspondiente; los controles crudos de Vencord quedan ocultos para evitar duplicarlos. Los valores por defecto son conservadores, salvo **Dictado por voz**, que viene activado por defecto.
 
 | Ajuste | Por defecto | Rango / opciones | Descripción |
 | --- | --- | --- | --- |
@@ -301,13 +315,13 @@ El módulo viene desactivado por defecto y sus valores iniciales conservan el as
 | `uiWarningColor` | `#f0b232` | Color de avisos y estado ausente. |
 | `uiAccentGradient` | Activado | Aplica un degradado entre el acento principal y el secundario en botones y elementos destacados. |
 | `uiRadius` | `0` | Redondeo de bordes en píxeles (0–24; 0 conserva el aspecto original). |
-| `uiCustomCss` | Vacío | CSS adicional aplicado al final; se recomienda editarlo desde la pestaña Personalización del panel de Cordy. |
+| `uiCustomCss` | Vacío | CSS adicional aplicado al final; se recomienda editarlo desde la ficha Personalización del panel de Cordy. |
 
 Al elegir una paleta desde el panel también se guardan sus diez colores en las claves individuales, de modo que puedes partir de una paleta y retocarla pasando al modo `personalizado`. Los cambios de cualquier clave se aplican en caliente mientras el módulo está activado.
 
 ### Configuración del módulo Dictado por voz
 
-El módulo viene activado por defecto y no envía nada hasta que pulsas el botón del chat con un proveedor configurado. Se puede configurar desde su pestaña en Cordy o desde los ajustes del plugin.
+El módulo viene activado por defecto y no envía nada hasta que pulsas el botón del chat con un proveedor configurado. Se puede configurar desde su ficha en el panel de Cordy.
 
 | Ajuste | Por defecto | Descripción |
 | --- | --- | --- |
@@ -346,7 +360,7 @@ Los ajustes se guardan en la configuración de Vencord; los módulos que usan `c
 
 ### Configuración de las add-ons portadas
 
-Todas las claves `enable*` de las add-ons portadas empiezan en `false` y se pueden cambiar desde la pestaña del módulo o desde los ajustes del plugin Cordy. Los valores indicados son los predeterminados:
+Todas las claves `enable*` de las add-ons portadas empiezan en `false` y se pueden cambiar desde la ficha del módulo en el panel de Cordy. Los valores indicados son los predeterminados:
 
 | Módulo | Claves de ajustes |
 | --- | --- |
@@ -433,7 +447,11 @@ Pasos para añadir una nueva add-on:
 5. Si el módulo usa eventos de Flux, adornos o tareas en segundo plano, límpialo todo en `stop()` y en sus propias paradas manuales.
 6. Añade sus ajustes en `settings.ts` (con `onChange: () => notifyModuleSettingsChange()` si controla la activación del módulo), mapea las claves locales con `createCordySettings` si el módulo portado las usa y documenta los nuevos campos en este README.
 
-El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. **Personalización** sirve de ejemplo para módulos visuales sin parches estáticos: inyección y retirada de CSS dinámico, observadores del DOM limitados a su objetivo y limpieza completa en `stop()`. **Dictado por voz** sirve de ejemplo para módulos que añaden un botón a la barra del chat, graban audio con el micrófono de Discord y delegan peticiones externas en `native.ts` con validación de origen, URL, clave y tamaño. Las **doce add-ons comunitarias** y las **dieciocho add-ons portadas** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`. Los módulos con proceso principal (**ZipPreview** y **ExportToMarkdown**) colocan su código nativo en `modules/<id>/native.ts` y lo exponen a través de wrappers con validación en el `native.ts` raíz.
+El panel principal (`components/CordyPanel.tsx`) muestra una cabecera con estadísticas, búsqueda y filtros, una lista agrupada por origen con interruptores, una sección de compatibilidad con los conflictos activos y la ficha del módulo seleccionado. `components/moduleCatalog.ts` define el origen, icono, etiquetas, ajustes y necesidad de recarga de cada módulo; `components/ModuleSettings.tsx` pinta los controles legibles de los ajustes y `components/CordySwitch.tsx` aporta el interruptor accesible. Los ajustes de `settings.ts` se ocultan en la interfaz estándar de Vencord salvo un ancla `OptionType.CUSTOM` (`panelAnchor`) que mantiene el botón de engranaje; se siguen guardando en las mismas claves y `onChange` notifica a los módulos igual que antes.
+
+Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. **Personalización** sirve de ejemplo para módulos visuales sin parches estáticos: inyección y retirada de CSS dinámico, observadores del DOM limitados a su objetivo y limpieza completa en `stop()`. **Dictado por voz** sirve de ejemplo para módulos que añaden un botón a la barra del chat, graban audio con el micrófono de Discord y delegan peticiones externas en `native.ts` con validación de origen, URL, clave y tamaño. Las **doce add-ons comunitarias** y las **dieciocho add-ons portadas** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`. Los módulos con proceso principal (**ZipPreview** y **ExportToMarkdown**) colocan su código nativo en `modules/<id>/native.ts` y lo exponen a través de wrappers con validación en el `native.ts` raíz.
+
+Para una UI nueva, añade su ficha en `components/moduleCatalog.ts` (origen, icono, etiquetas, claves de `settings.ts` y `restart` si hace falta recargar). Si el módulo pinta todos sus ajustes en su propio panel, marca `ownSettings: true` para no duplicar controles genéricos.
 
 ### Estructura del proyecto
 
@@ -443,13 +461,18 @@ Cordy/
 ├── native.ts                     # Proceso principal: Discord Says, dictado, descarga de ZIP y registro de ExportToMarkdown
 ├── settings.ts                   # Ajustes del plugin
 ├── components/
-│   └── CordyPanel.tsx            # Panel con pestañas y avisos de compatibilidad
+│   ├── CordyPanel.tsx            # Panel: cabecera, búsqueda, filtros, lista y ficha
+│   ├── CordyPanel.css            # Estilos del panel y de los controles propios
+│   ├── CordySwitch.tsx           # Interruptor accesible
+│   ├── ModuleSettings.tsx        # Controles de ajustes (interruptor, selección, rango, color…)
+│   ├── moduleCatalog.ts          # Origen, icono, etiquetas y ajustes de cada módulo
+│   └── icons.tsx                 # Iconos SVG y logo de Cordy
 ├── modules/
 │   ├── types.ts                  # Contrato CordyModule y conflictos
 │   ├── index.ts                  # Registro, activación y detección de conflictos
 │   ├── settingsHooks.ts          # Notificación de cambios de ajustes y activación
 │   ├── compartido/
-│   │   ├── panel.tsx             # Ficha común con estado, notas y créditos
+│   │   ├── panel.tsx             # Contenido común: detalles, notas, créditos y extras
 │   │   ├── settingsAdapter.ts    # Adaptador createCordySettings sobre los ajustes de Cordy
 │   │   ├── animations.css        # Animaciones compartidas
 │   │   └── keybinds/             # Registro interno de atajos (basado en _libKeybindRegistry de kamaras)

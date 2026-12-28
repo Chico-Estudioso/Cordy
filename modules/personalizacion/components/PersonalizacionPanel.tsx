@@ -10,7 +10,6 @@ import { Card } from "@components/Card";
 import { Divider } from "@components/Divider";
 import { Flex } from "@components/Flex";
 import { Heading } from "@components/Heading";
-import { Paragraph } from "@components/Paragraph";
 import { Text } from "@components/Text";
 import { useEffect, useState } from "@webpack/common";
 import type { CSSProperties } from "react";
@@ -235,38 +234,15 @@ export default function PersonalizacionPanel() {
 
     return (
         <Flex flexDirection="column" gap="0.75em">
-            <Flex flexDirection="column" gap="0.25em">
-                <Heading tag="h3">Personalización</Heading>
-                <Paragraph>
-                    Personaliza el icono de Discord de la barra de servidores con plantillas, imagen propia, color, brillo,
-                    animaciones y capas decorativas, y rediseña los colores de la interfaz con paletas editables, bordes y CSS propio.
-                </Paragraph>
-            </Flex>
-
-            <Card variant={enabled ? "info" : "warning"}>
-                <Flex flexDirection="column" gap="0.4em">
+            {!enabled && (
+                <Card variant="warning">
                     <Text size="sm">
-                        Estado actual: <strong>{enabled ? "activado" : "desactivado"}</strong>.
+                        El módulo está desactivado: este panel funciona como vista previa y taller de diseño, pero no modifica
+                        Discord ni inyecta estilos. Al activarlo, los cambios se aplican al instante y se limpian por completo
+                        al desactivarlo.
                     </Text>
-                    <Text size="xs" style={{ color: "var(--text-muted)" }}>
-                        Este módulo es de Cordy y viene desactivado por defecto. Mientras está desactivado, el panel sirve como
-                        vista previa y taller de diseño, pero no modifica Discord ni inyecta estilos. Al activarlo, todo se aplica
-                        al instante y se limpia por completo al desactivarlo.
-                    </Text>
-                    <Flex gap="0.5em" flexWrap="wrap" alignItems="center">
-                        <Button
-                            size="small"
-                            variant={enabled ? "dangerSecondary" : "primary"}
-                            onClick={() => writeSetting("enablePersonalizacion", !enabled)}
-                        >
-                            {enabled ? "Desactivar módulo" : "Activar módulo"}
-                        </Button>
-                        <Text size="xs" style={{ color: "var(--text-muted)" }}>
-                            Las opciones detalladas también están en Ajustes → Vencord → Plugins → Cordy.
-                        </Text>
-                    </Flex>
-                </Flex>
-            </Card>
+                </Card>
+            )}
 
             <Card variant="info">
                 <Flex flexDirection="column" gap="0.55em">
