@@ -17,6 +17,8 @@ import {
     type DictadoTranscriptionRequest,
     type DictadoTranscriptionResponse
 } from "./modules/dictado/providers";
+import { debugLog as exportMarkdownDebugLog, initLog as exportMarkdownInitLog } from "./modules/exportToMarkdown/native";
+import { fetchDiscordAttachment as zipPreviewFetchDiscordAttachment } from "./modules/zipPreview/native";
 
 const allowedOrigins = new Set([
     "https://discord.com",
@@ -56,6 +58,57 @@ function isTrustedSender(event: IpcMainInvokeEvent): boolean {
     } catch {
         return false;
     }
+}
+
+export interface ZipPreviewFetchResponse {
+    success: boolean;
+    data?: ArrayBuffer;
+    error?: string;
+}
+
+/**
+ * Descarga un adjunto ZIP de Discord para la vista previa de ZipPreview.
+ * Valida el remitente y la ruta antes de delegar en el código nativo del módulo.
+ */
+export async function fetchDiscordAttachment(
+    event: IpcMainInvokeEvent,
+    pathAndQuery: unknown
+): Promise<ZipPreviewFetchResponse> {
+    if (!isTrustedSender(event)) {
+        return { success: false, error: "Origen de la petición no confiable." };
+    }
+    if (typeof pathAndQuery !== "string" || pathAndQuery.length === 0 || pathAndQuery.length > 2048) {
+        return { success: false, error: "Ruta de adjunto de Discord no válida." };
+    }
+
+    return zipPreviewFetchDiscordAttachment(event, pathAndQuery);
+}
+
+/**
+ * Inicializa el registro de depuración de ExportToMarkdown en la carpeta de
+ * datos de Discord. No escribe nada si el remitente no es confiable.
+ */
+export async function initLog(event: IpcMainInvokeEvent): Promise<string> {
+    if (!isTrustedSender(event)) return "";
+    return exportMarkdownInitLog(event);
+}
+
+/**
+ * Añade una entrada al registro de depuración de ExportToMarkdown.
+ * Valida el remitente, los tipos y limita el tamaño de los textos.
+ */
+export async function debugLog(
+    event: IpcMainInvokeEvent,
+    level: unknown,
+    message: unknown,
+    data?: unknown
+): Promise<void> {
+    if (!isTrustedSender(event)) return;
+    if (typeof level !== "string" || typeof message !== "string") return;
+    const safeLevel = level.slice(0, 16);
+    const safeMessage = message.slice(0, 2000);
+    const safeData = typeof data === "string" ? data.slice(0, 20000) : undefined;
+    exportMarkdownDebugLog(event, safeLevel, safeMessage, safeData);
 }
 
 /**

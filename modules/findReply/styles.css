@@ -1,0 +1,48 @@
+.vc-findreply-div {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    background-color: var(--background-base-lowest);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: fit-content;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+}
+
+.vc-findreply-page {
+    color: var(--text-normal);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.vc-findreply-control,
+.vc-findreply-close {
+    appearance: none;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--interactive-icon-default);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    min-width: 24px;
+    height: 24px;
+    padding: 0;
+}
+
+.vc-findreply-control:hover:not(:disabled),
+.vc-findreply-close:hover {
+    background-color: var(--background-modifier-hover);
+    color: var(--interactive-icon-hover);
+}
+
+.vc-findreply-control:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}

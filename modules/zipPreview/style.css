@@ -1,0 +1,218 @@
+.cordy-zip-preview-file {
+    flex-wrap: wrap;
+}
+
+.cordy-zip-preview-inline {
+    flex: 0 0 100%;
+    order: 3;
+    box-sizing: border-box;
+    min-width: 0;
+    padding-left: 0;
+    color: var(--text-normal);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.cordy-zip-preview-collapsed {
+    display: flex;
+    justify-content: center;
+    height: 18px;
+    margin-top: 4px;
+}
+
+.cordy-zip-preview-expanded {
+    margin-top: 14px;
+}
+
+.cordy-zip-preview-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition:
+        grid-template-rows 180ms ease,
+        opacity 140ms ease,
+        transform 180ms ease;
+}
+
+.cordy-zip-preview-content-inner {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.cordy-zip-preview-open .cordy-zip-preview-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.cordy-zip-preview-state {
+    color: var(--text-muted);
+}
+
+.cordy-zip-preview-entries {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.cordy-zip-preview-row {
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--text-link);
+    font: inherit;
+    line-height: 1.25rem;
+    text-align: left;
+    outline: none;
+}
+
+.cordy-zip-preview-row:hover,
+.cordy-zip-preview-row:focus,
+.cordy-zip-preview-row:active {
+    background: none !important;
+    background-color: transparent !important;
+}
+
+.cordy-zip-preview-directory {
+    color: var(--text-link);
+}
+
+.cordy-zip-preview-button {
+    cursor: pointer;
+    text-decoration: underline;
+    color: var(--text-link);
+}
+
+.cordy-zip-preview-button:hover,
+.cordy-zip-preview-button:focus,
+.cordy-zip-preview-button:active {
+    color: var(--text-link);
+    background: none !important;
+    background-color: transparent !important;
+}
+
+.cordy-zip-preview-unsupported {
+    color: var(--text-muted);
+}
+
+.cordy-zip-preview-modal-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cordy-zip-preview-modal-content {
+    min-height: 240px;
+}
+
+.cordy-zip-preview-code-wrap {
+    padding: 16px 0;
+}
+
+.cordy-zip-preview-image-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 360px;
+    padding: 16px 0;
+}
+
+.cordy-zip-preview-image {
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+}
+
+.cordy-zip-preview-toggle {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 18px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s ease;
+    outline: none;
+}
+
+.cordy-zip-preview-toggle:hover,
+.cordy-zip-preview-toggle:focus,
+.cordy-zip-preview-toggle:active {
+    background: none !important;
+    background-color: transparent !important;
+    color: var(--text-link);
+}
+
+.cordy-zip-preview-toggle-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.cordy-zip-preview-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+    color: var(--text-muted);
+}
+
+.cordy-zip-preview-breadcrumb > .cordy-zip-preview-breadcrumb-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    fill: currentcolor;
+}
+
+.cordy-zip-preview-breadcrumb-segment {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-link);
+    font: inherit;
+    line-height: 1.25rem;
+    text-decoration: underline;
+    cursor: pointer;
+    outline: none;
+}
+
+.cordy-zip-preview-breadcrumb-segment:hover,
+.cordy-zip-preview-breadcrumb-segment:focus,
+.cordy-zip-preview-breadcrumb-segment:active {
+    background: none !important;
+    background-color: transparent !important;
+    color: var(--text-link-low-saturation);
+}
+
+.cordy-zip-preview-breadcrumb .cordy-zip-preview-breadcrumb-current {
+    color: var(--text-muted);
+}
+
+.cordy-zip-preview-size {
+    color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cordy-zip-preview-content {
+        transition: none;
+        transform: none;
+    }
+}

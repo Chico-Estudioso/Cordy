@@ -1,6 +1,6 @@
 # Cordy
 
-Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, **Personalización**, para cambiar el icono de Inicio de Discord y los colores de la interfaz, **Dictado por voz**, para grabar voz desde un botón del chat y transcribirla con Whisper o GPT-4o Transcribe, y **doce add-ons comunitarias** adaptadas como módulos independientes: `FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias y **Personalización** están **desactivadas por defecto**; **Dictado por voz** viene **activado por defecto**.
+Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). Incluye **Misiones** para completar manualmente **Discord Quests** (incluidas las que dan **Orbs**) con estrategias configurables, **Dispositivo**, un indicador de la plataforma actual de cada autor en los mensajes, **Personalización**, para cambiar el icono de Inicio de Discord y los colores de la interfaz, **Dictado por voz**, para grabar voz desde un botón del chat y transcribirla con Whisper o GPT-4o Transcribe, **doce add-ons comunitarias** adaptadas como módulos independientes (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`) y **dieciocho add-ons portadas** de Equicord, Vencord y otros proyectos con licencia libre: detalles de encuestas, contador de no leídos, velocidad de reproducción, control de ping en respuestas, buscador de respuestas, invitaciones mejoradas, vista previa de enlaces a mensajes, exportación de mensajes, descarga de adjuntos, división de mensajes largos, cambio rápido entre MD recientes, reconexión a voz, ignorar llamadas, aviso de contenido, vista previa de ZIP, búsqueda global, modo concentración y exportación a Markdown. Cada módulo se activa o desactiva por separado y Cordy muestra los posibles solapamientos con otros plugins. Las add-ons comunitarias, las portadas y **Personalización** están **desactivadas por defecto**; **Dictado por voz** viene **activado por defecto**.
 
 > [!WARNING]
 > Automatizar misiones puede infringir los términos de servicio de Discord y conllevar riesgos para tu cuenta (incluida la suspensión de acceso a Quests o el Account Standing). Cordy no garantiza que Discord no detecte estas peticiones ni que las recompensas se acrediten. Úsalo solo en tu propia cuenta y bajo tu responsabilidad.
@@ -9,8 +9,8 @@ Suite modular de add-ons para [Vencord](https://github.com/Vendicated/Vencord). 
 
 ## Estado
 
-- Versión actual: **v0.5.1** (2026-12-27).
-- Módulos incluidos: **Misiones** (`quests`), **Dispositivo** (`device-indicator`), **Personalización** (`personalizacion`), **Dictado por voz** (`dictado`) y las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`).
+- Versión actual: **v0.6.0** (2026-12-28).
+- Módulos incluidos: **34** en total: **Misiones** (`quests`), **Dispositivo** (`device-indicator`), **Personalización** (`personalizacion`), **Dictado por voz** (`dictado`), las **doce add-ons comunitarias** (`FakeDeafen`, `VoiceChatUtilities`, `BetterActivities`, `FollowUser`, `NotifyUserChanges`, `ChannelTabs`, `HotkeyNav`, `MinimalCallBar`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds` y `AntiRickroll`) y las **dieciocho add-ons portadas** (`BetterPollDetails`, `UnreadCountBadge`, `MediaPlaybackSpeed`, `ReplyPingControl`, `FindReply`, `BetterInvites`, `MessageLinkTooltip`, `ExportMessages`, `DownloadAllAttachments`, `SplitLargeMessages`, `RecentDMSwitcher`, `VoiceRejoin`, `IgnoreCalls`, `ContentWarning`, `ZipPreview`, `Global Search`, `FocusMode` y `ExportToMarkdown`).
 - Arquitectura modular con activación independiente y detección de compatibilidad con plugins de Vencord y entre módulos propios.
 
 ## Módulo Misiones
@@ -142,6 +142,40 @@ Las doce add-ons comunitarias se integraron como módulos `CordyModule` independ
 | **EntranceSounds** | `enableEntranceSounds` | itsmeares | GPL-3.0-or-later | Sí (parches del motor de voz y selector) | Desbloquea el selector nativo de sonidos de entrada sin necesidad de Nitro y reproduce sonidos de entrada en canales de voz de otros servidores mezclándolos localmente con el micrófono. **Riesgo alto de ToS**; desactívalo y recarga Discord si notas eco, cortes o problemas de audio. |
 | **AntiRickroll** | `enableAntiRickroll` | Nandak070 | MIT (con componentes de Vencord GPL-3.0-or-later) | No | Muestra un aviso visible en mensajes que contienen enlaces de Rickroll conocidos, enmascarados o añadidos por ti (`customLinks`, `customVideoIds`). Solo es informativo: no bloquea ni modifica mensajes ni enlaces. |
 
+## Add-ons portadas de Vencord, Equicord y otros proyectos
+
+Las dieciocho add-ons portadas se integraron como módulos `CordyModule` independientes, con su propio ajuste `enable*` y sin registrar plugins adicionales en Vencord. Todas están **desactivadas por defecto** y se activan una a una desde su pestaña en Cordy o desde Ajustes → Vencord → Plugins → Cordy. Se conservan los autores originales, la atribución y la licencia de cada proyecto en las cabeceras de los archivos, en los paneles de créditos y en esta tabla.
+
+- Los módulos que usan parches estáticos están declarados en `index.tsx` y sus helpers consultan el estado del módulo en tiempo real, por lo que pueden activarse y desactivarse sin recargar salvo donde se indica.
+- Los módulos con código en el proceso principal incluyen su propio `native.ts` dentro de la carpeta del módulo; los wrappers del `native.ts` raíz validan el remitente de Discord y los argumentos antes de delegar en ese código.
+- Las vistas previas, exportaciones y descargas solo se ejecutan cuando tú las solicitas desde la interfaz de Discord.
+
+| Add-on | Ajuste de activación | Autor(es) originales | Origen y licencia | Recarga al activar/desactivar | Qué hace y avisos |
+| --- | --- | --- | --- | --- | --- |
+| **BetterPollDetails** | `enableBetterPollDetails` | lethied | Equicord, GPL-3.0-or-later | No | Muestra porcentajes y recuentos de votos en las encuestas antes de votar o de que caduquen, sin impedir votar ni alterar los votos. |
+| **UnreadCountBadge** | `enableUnreadCountBadge` | Joona | Equicord, GPL-3.0-or-later | No | Añade una insignia numérica con los mensajes sin leer junto a canales e hilos. Permite mostrarla en silenciados y limitar la cifra a «+99». |
+| **MediaPlaybackSpeed** | `enableMediaPlaybackSpeed` | D3SOX | Equicord, GPL-3.0-or-later | Sí (parches de los controles de reproducción) | Añade un botón de velocidad de 0,25× a 3,5× para mensajes de voz, audios y vídeos, con velocidad inicial configurable por tipo. |
+| **ReplyPingControl** | `enableReplyPingControl` | ant0n, MrDiamond y keircn | Equicord, GPL-3.0-or-later | No | Decide si recibes ping cuando alguien responde a tus mensajes; admite aviso siempre, lista de permitidos y lista de bloqueados por ID (la de bloqueados tiene prioridad). |
+| **FindReply** | `enableFindReply` | newwares | Equicord/Vencord, GPL-3.0-or-later | No | Añade al menú del mensaje un botón para saltar a su primera respuesta y, si hay varias, recorrerlas con un navegador flotante. Puede incluir menciones o respuestas a otros mensajes del autor. |
+| **BetterInvites** | `enableBetterInvites` | iamme y thororen | Equicord, GPL-3.0-or-later | No | Muestra la caducidad de la invitación, quién la envió con enlace a su perfil y permite entrar como observador en servidores descubribles. Explorar servidores ajenos debe hacerse respetando sus normas. |
+| **MessageLinkTooltip** | `enableMessageLinkTooltip` | Kyuuhachi | Equicord, GPL-3.0-or-later | No | Muestra una vista previa del mensaje al pasar el ratón por enlaces a mensajes, respuestas y reenvíos. Cada tipo se activa por separado y el estilo puede ser automático, compacto o cómodo. |
+| **ExportMessages** | `enableExportMessages` | veygax y dat_insanity | Equicord, GPL-3.0-or-later | Sí (solo la exportación de contactos) | Añade al menú del mensaje la opción de exportarlo a un archivo de texto con autor, fecha, adjuntos y embeds. Opcionalmente añade un botón en Amigos para copiar contactos y solicitudes en JSON; esa parte usa parches estáticos. |
+| **DownloadAllAttachments** | `enableDownloadAllAttachments` | dhopcs y ShaunLWM | Equicord, GPL-3.0-or-later | No | Añade al menú del mensaje un botón para descargar todos sus adjuntos en un ZIP (o uno a uno si solo hay uno). Cada adjunto se descarga desde el proxy de Discord; la opción de archivos no multimedia añade la URL original como alternativa. Límite total de 1 GB. |
+| **SplitLargeMessages** | `enableSplitLargeMessages` | Reycko y justjxke | Equicord, GPL-3.0-or-later | Sí (parches del límite de envío si se activa tras iniciar Discord) | Divide en varios mensajes los textos que superan el límite de Discord (2000 caracteres, o 4000 con Nitro), respetando saltos de línea, espacios o corte estricto, con retraso configurable y opciones de modo lento. |
+| **RecentDMSwitcher** | `enableRecentDMSwitcher` | mmeta | Equicord, GPL-3.0-or-later | No | Permite mantener Ctrl y pulsar Tab para recorrer los MD y grupos recientes (Ctrl+Mayús+Tab al revés); al soltar Ctrl se abre el seleccionado. Muestra superposición estilo Alt+Tab, aviso emergente o nada, y guarda el historial localmente. |
+| **VoiceRejoin** | `enableVoiceRejoin` | omaw y keircn | Equicord, GPL-3.0-or-later | No | Guarda el último canal de voz o llamada y vuelve a entrar al reiniciar Discord tras un retraso configurable, con caducidad y reglas para no reconectar a llamadas terminadas o canales vacíos. Los datos son locales. |
+| **IgnoreCalls** | `enableIgnoreCalls` | TheArmagan y thororen | Equicord, GPL-3.0-or-later | No | Añade opciones en los menús de usuarios y grupos para ignorar sus llamadas temporal o permanentemente, y un botón en la llamada entrante para descartarla. Las llamadas temporales se olvidan al reiniciar; las permanentes se guardan por ID en los ajustes. |
+| **ContentWarning** | `enableContentWarning` | camila314 | Equicord, GPL-3.0-or-later | No | Difumina los mensajes que contienen las palabras o frases configuradas (sin distinguir mayúsculas y con coincidencia parcial) hasta pasar el ratón o hacer clic. Es solo visual y no modifica el mensaje. |
+| **ZipPreview** | `enableZipPreview` | justjxke | Equicord, GPL-3.0-or-later | No | Añade un desplegable bajo los adjuntos ZIP para explorar carpetas, leer archivos de texto y ver imágenes sin descomprimirlos. En escritorio descarga el ZIP desde el proceso principal con confirmación previa; límite de 50 MB, 1000 entradas y 10 MB por vista previa. |
+| **Global Search** | `enableGlobalSearch` | Jaisal (AtomicByte) | Global Search, GPL-3.0-or-later | No | Añade una lupa a la barra del chat para buscar mensajes por contenido en todos tus MD o servidores, con paginación y salto directo al resultado. Usa los endpoints internos de búsqueda de Discord con tu sesión actual. |
+| **FocusMode** | `enableFocusMode` | AutumnVN | FocusMode (AutumnVN), GPL-3.0-or-later | No | Oculta y silencia todos los servidores y canales privados salvo los incluidos en las listas blancas. No abandona servidores ni borra o marca mensajes como leídos; al desactivarlo se restaura la vista normal. |
+| **ExportToMarkdown** | `enableExportToMarkdown` | miwgel | ExportToMarkdown, MIT | No | Añade al menú contextual de canales, hilos, MD y grupos la opción de exportar su historial a Markdown por intervalos de fechas, con encabezados, respuestas, embeds, adjuntos, reacciones, mensajes fijados, sistema y, si está disponible, historial de ediciones. Reintenta y espera ante límites de peticiones; incluye registro de depuración opcional. |
+
+> [!NOTE]
+> **ZipPreview** y **ExportToMarkdown** usan helpers del proceso principal (`fetchDiscordAttachment`, `initLog` y `debugLog` del `native.ts` raíz). En la versión web del cliente, ZipPreview intenta descargar directamente desde el renderer y el registro de depuración de ExportToMarkdown cae a la consola del navegador; la exportación a Markdown y el resto de funciones siguen disponibles en navegador. **BetterInvites** solo permite explorar servidores que Discord marque como descubribles; no elude invitaciones privadas ni requisitos de acceso.
+
+
+
 ## Compatibilidad y menos conflictos
 
 Cordy no pisa ni desactiva otros plugins. Cada módulo se puede activar o desactivar desde Ajustes → Vencord → Plugins → Cordy o desde su propia pestaña en el panel de Cordy. El panel muestra una sección de **Compatibilidad con otros plugins** con los solapamientos activos:
@@ -150,6 +184,7 @@ Cordy no pisa ni desactiva otros plugins. Cada módulo se puede activar o desact
 - **Dispositivo** avisa si `PlatformIndicators` está activo y puede duplicar los iconos en mensajes.
 - **Personalización** avisa si `ClientTheme` está activo porque ambos cambian los colores globales de la interfaz; la personalización del icono y las capas no se ve afectada por ese solapamiento.
 - Las add-ons comunitarias avisan de sus solapamientos con plugins externos equivalentes o relacionados (por ejemplo `FakeDeafen`/`FakeMute`, `VoiceChatUtilities`, `BetterActivities`/`MemberListActivities`/`UserVoiceShow`, `FollowUser`, `NotifyUserChanges`/`RelationshipNotifier`/`UserNotifications`, `ChannelTabs`/`OpenInNewTab`, `HotkeyNav`/`KeybindRegistry`, `MinimalCallBar`/`CallBar`, `BetterBlockIgnore`/`NoBlockedMessages`, `CompactDMBar`/`BetterDMList`, `EntranceSounds`/`Soundboard` y `AntiRickroll`).
+- Las add-ons portadas avisan si está activo su plugin original o equivalente (`BetterPollDetails`, `UnreadCountBadge`, `MediaPlaybackSpeed`, `ReplyPingControl`, `FindReply`, `BetterInvites`, `MessageLinkTooltip`, `ExportMessages`, `DownloadAllAttachments`, `SplitLargeMessages`, `RecentDMSwitcher`, `VoiceRejoin`, `IgnoreCalls`, `ContentWarning`, `ZipPreview`, `Global Search`, `FocusMode` y `ExportToMarkdown`), porque duplicarían botones, parches o vistas previas.
 - El registro de conflictos también comprueba los **otros módulos de Cordy activos** con el mismo identificador o nombre, de modo que, si conviven módulos propios relacionados (por ejemplo ChannelTabs y MinimalCallBar, o FollowUser y VoiceChatUtilities), el panel muestra el aviso con su contexto aunque el plugin externo no esté instalado.
 - Los avisos indican el módulo y el plugin implicados, ofrecen una recomendación y permiten **Desactivar módulo** o **Aplicar configuración de menos conflictos** (desactiva los módulos de Cordy con conflictos importantes; los avisos informativos se muestran pero no se desactivan automáticamente).
 
@@ -173,7 +208,7 @@ cd Cordy
 ./scripts/instalar.sh /ruta/a/tu/Vencord
 ```
 
-El script copia los archivos del plugin en `Vencord/src/userplugins/cordy`, incluido `native.ts`. No uses un symlink directo a este repositorio: el empaquetador de Vencord puede resolver los alias `@components/*`, `@webpack/*`, etc. fuera de `src/` y fallar al compilar.
+El script copia los archivos del plugin en `Vencord/src/userplugins/cordy`, incluido `native.ts` y todo `modules/` de forma recursiva (también los `native.ts` internos de los módulos). No uses un symlink directo a este repositorio: el empaquetador de Vencord puede resolver los alias `@components/*`, `@webpack/*`, etc. fuera de `src/` y fallar al compilar.
 
 Después compila e inyecta Vencord:
 
@@ -309,6 +344,33 @@ Todas las claves `enable*` de las add-ons comunitarias empiezan en `false`. Los 
 
 Los ajustes se guardan en la configuración de Vencord; los módulos que usan `createCordySettings` propagan los cambios de activación al instante. Los parches estáticos indicados en la tabla de add-ons siguen necesitando recarga de Discord para aplicarse o retirarse por completo.
 
+### Configuración de las add-ons portadas
+
+Todas las claves `enable*` de las add-ons portadas empiezan en `false` y se pueden cambiar desde la pestaña del módulo o desde los ajustes del plugin Cordy. Los valores indicados son los predeterminados:
+
+| Módulo | Claves de ajustes |
+| --- | --- |
+| **BetterPollDetails** | `enableBetterPollDetails` |
+| **UnreadCountBadge** | `enableUnreadCountBadge`, `unreadShowOnMutedChannels` (desactivado), `unreadNotificationCountLimit` (desactivado) |
+| **MediaPlaybackSpeed** | `enableMediaPlaybackSpeed`, `mediaDefaultVoiceMessageSpeed` (`1`), `mediaDefaultVideoSpeed` (`1`), `mediaDefaultAudioSpeed` (`1`); rango de 0,25× a 3,5× |
+| **ReplyPingControl** | `enableReplyPingControl`, `replyPingAlwaysOnReply` (desactivado), `replyPingWhitelist` (vacío), `replyPingBlacklist` (vacío) |
+| **FindReply** | `enableFindReply`, `findReplyIncludePings` (desactivado), `findReplyIncludeAuthor` (desactivado), `findReplyHideButtonIfNoReply` (activado) |
+| **BetterInvites** | `enableBetterInvites` |
+| **MessageLinkTooltip** | `enableMessageLinkTooltip`, `messageLinkOnLink` (activado), `messageLinkOnReply` (activado), `messageLinkOnForward` (activado), `messageLinkDisplay` (`auto`; también `compact` o `cozy`) |
+| **ExportMessages** | `enableExportMessages`, `exportMessagesOpenFileAfterExport` (activado), `exportMessagesExportContacts` (desactivado; requiere recargar) |
+| **DownloadAllAttachments** | `enableDownloadAllAttachments`, `downloadAllFileTypes` (desactivado) |
+| **SplitLargeMessages** | `enableSplitLargeMessages`, `splitSendDelay` (`1` s), `splitMode` (`newlines`; también `spaces` o `characters`), `splitInSlowmode` (desactivado), `slowmodeMax` (`5` s) |
+| **RecentDMSwitcher** | `enableRecentDMSwitcher`, `rdmsVisualStyle` (`overlay`; también `toast` u `off`), `rdmsOverlayMode` (`row` o `current`), `rdmsAmountOfUsers` (`20`), `rdmsOverlayRowLength` (`5`), `rdmsOverlayShowAvatars` (activado), `rdmsToastDurationMs` (`600`) |
+| **VoiceRejoin** | `enableVoiceRejoin`, `voiceRejoinDelay` (`2` s), `voiceRejoinTimeout` (`30` s), `voiceRejoinPreventMode` (`both`; también `none`, `dms` o `servers`), `voiceRejoinApplyOnlyToDms` (desactivado) |
+| **IgnoreCalls** | `enableIgnoreCalls`, `ignoreCallsPermanentlyIgnoredUsers` (vacío; IDs separados por comas) |
+| **ContentWarning** | `enableContentWarning`, `contentWarningWords` (vacío; palabras o frases separadas por comas), `contentWarningOnClick` (desactivado: revela al pasar el ratón) |
+| **ZipPreview** | `enableZipPreview` |
+| **Global Search** | `enableGlobalSearch` |
+| **FocusMode** | `enableFocusMode`, `focusModeServerWhitelist` (vacío; IDs de servidor separados por comas), `focusModeDmWhitelist` (vacío; IDs de MD o grupos separados por comas) |
+| **ExportToMarkdown** | `enableExportToMarkdown`, `exportMarkdownIncludeEmbeds` (activado), `exportMarkdownIncludeReactions` (activado), `exportMarkdownIncludeAttachments` (activado), `exportMarkdownIncludeEditHistory` (activado), `exportMarkdownIncludePinIndicator` (activado), `exportMarkdownIncludeSystemMessages` (activado), `exportMarkdownBatchDelay` (`600` ms), `exportMarkdownDebugMode` (desactivado) |
+
+Los ajustes de las add-ons portadas se guardan en la configuración de Vencord. Los parches estáticos de **MediaPlaybackSpeed**, **SplitLargeMessages** (para poder escribir mensajes largos si se activa tras iniciar Discord) y **ExportMessages** (solo la exportación de contactos) necesitan recargar Discord para aplicarse por completo; el resto de funciones y módulos respeta el estado en tiempo real.
+
 ## Limitaciones reales
 
 - El heartbeat directo intenta funcionar en cualquier plataforma y juego, pero **Discord decide si lo acepta**: algunos clientes alternativos reciben rechazos `40001`, y el servidor puede exigir una sesión real.
@@ -322,9 +384,21 @@ Los ajustes se guardan en la configuración de Vencord; los módulos que usan `c
 - El indicador de dispositivo muestra la presencia actual, no el dispositivo desde el que se envió cada mensaje históricamente.
 - El bypass por Discord Says requiere la app de escritorio con Vencord para usar `native.ts`; en navegador puede ser bloqueado por CORS/CSP.
 - El plugin está pensado para la app de escritorio de Discord con Vencord; las estrategias de heartbeat directo se pueden intentar en otros clientes, pero no se han probado end-to-end en todos ellos.
+- **MediaPlaybackSpeed**, **SplitLargeMessages** (límite de envío) y la exportación de contactos de **ExportMessages** usan parches estáticos: si los activas con Discord ya abierto, recarga Discord para que todas sus funciones queden disponibles.
+- **ExportToMarkdown** descarga los mensajes por lotes de 100 con reintentos, espera ante límites de peticiones y puede tardar en canales muy grandes; el historial de ediciones solo aparece si otro plugin como MessageLogger lo conserva localmente. El modo de depuración escribe un registro en la carpeta de datos de Discord (`cordy-export-to-markdown-debug.log`).
+- **ZipPreview** necesita la app de escritorio para usar la confirmación y descarga desde el proceso principal; en navegador intenta descargar directamente desde el renderer. Solo admite ZIP de hasta 50 MB, muestra como máximo 1000 entradas y omite la vista previa de entradas de más de 10 MB o de tipos no admitidos.
+- **Global Search** depende de los endpoints internos de búsqueda de Discord y de tu sesión actual; puede fallar o limitar peticiones, y en la búsqueda por servidores consulta los lotes de 5 en 5. Los resultados pueden tardar unos instantes en cargar al saltar al mensaje.
+- **DownloadAllAttachments** limita el tamaño total a 1 GB y omite los adjuntos que fallen avisando al final. Si activas «incluir archivos no multimedia», se intenta la URL original como alternativa y debes confiar en el remitente.
+- **RecentDMSwitcher** captura Ctrl+Tab (o Cmd+Tab en macOS) mientras el módulo está activo; puede entrar en conflicto con atajos de Discord u otros plugins. El historial se guarda en el almacén local de Vencord y se puede borrar desde su panel.
+- **VoiceRejoin** solo reconecta si habías estado en voz en la sesión anterior, respeta el retraso y la caducidad, y no reconecta a llamadas terminadas o canales vacíos según la configuración; si el canal ya no está disponible, cancela el intento.
+- **IgnoreCalls** guarda las llamadas ignoradas temporalmente en memoria (se olvidan al reiniciar) y las permanentes como IDs en los ajustes de Cordy; se aplica a usuarios y grupos desde sus menús contextuales.
+- **FocusMode** solo oculta y silencia servidores y canales privados que no estén en las listas blancas: no abandona servidores, no borra mensajes y no cambia su estado de leído. Las listas se editan por ID o desde los menús contextuales cuando el modo está desactivado.
+- **ContentWarning** hace una comparación parcial sin distinguir mayúsculas ni minúsculas; es un aviso visual y no reemplaza la moderación ni oculta el mensaje en otros clientes.
+- **BetterInvites** solo permite explorar como observador servidores marcados como descubribles por Discord; respeta las normas del servidor y no elude invitaciones privadas.
+- **MessageLinkTooltip** muestra la vista previa con el formato del mensaje de Discord; si el mensaje no está en caché, lo pide a la API y puede tardar o fallar si se borró o no tienes acceso.
 - Las add-ons comunitarias dependen de componentes y tiendas internas de Discord que cambian entre versiones; si una actualización de Discord rompe un parche estático, desactiva el módulo y recarga Discord. Mantén siempre atribuidos a sus autores y licencias originales.
 - `EntranceSounds` puede infringir los términos de servicio de Discord al desbloquear sonidos de entrada sin Nitro o reproducirlos fuera de su servidor; `FakeDeafen`, `VoiceChatUtilities`, `FollowUser` y `NotifyUserChanges` pueden chocar con normas de servidores o expectativas de privacidad. Actívalas solo si entiendes el riesgo.
-- Los módulos con parches estáticos (`FakeDeafen`, `BetterActivities`, `FollowUser`, `BetterBlockIgnore`, `CompactDMBar` y `EntranceSounds`) pueden necesitar recarga de Discord para aplicar o retirar todos sus cambios; sus guards en tiempo de ejecución desactivan la lógica nueva mientras el módulo esté apagado.
+- Los módulos con parches estáticos (`FakeDeafen`, `BetterActivities`, `FollowUser`, `BetterBlockIgnore`, `CompactDMBar`, `EntranceSounds`, `MediaPlaybackSpeed`, `SplitLargeMessages` y la exportación de contactos de `ExportMessages`) pueden necesitar recarga de Discord para aplicar o retirar todos sus cambios; sus guards en tiempo de ejecución desactivan la lógica nueva mientras el módulo esté apagado.
 - **Personalización** depende de los selectores y clases internas del icono de Inicio (`guildsnav___home`, `homeIcon_`); una actualización de Discord que los cambie puede requerir adaptar el módulo. El icono y las capas no se aplican a otras secciones de Discord.
 - Las imágenes propias remotas de **Personalización** se cargan como fondo CSS desde su URL (la petición la realiza el cliente); usa `data:image` si prefieres no depender de un servidor externo. El **CSS propio** se ejecuta tal cual y puede ocultar o descolocar elementos si escribes reglas agresivas.
 - **Personalización** aplica sus variables y reglas con `!important`; si convive con temas externos, plugins de color o CSS global, pueden solaparse. Activa una sola herramienta de tema para los colores base.
@@ -359,14 +433,14 @@ Pasos para añadir una nueva add-on:
 5. Si el módulo usa eventos de Flux, adornos o tareas en segundo plano, límpialo todo en `stop()` y en sus propias paradas manuales.
 6. Añade sus ajustes en `settings.ts` (con `onChange: () => notifyModuleSettingsChange()` si controla la activación del módulo), mapea las claves locales con `createCordySettings` si el módulo portado las usa y documenta los nuevos campos en este README.
 
-El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. **Personalización** sirve de ejemplo para módulos visuales sin parches estáticos: inyección y retirada de CSS dinámico, observadores del DOM limitados a su objetivo y limpieza completa en `stop()`. **Dictado por voz** sirve de ejemplo para módulos que añaden un botón a la barra del chat, graban audio con el micrófono de Discord y delegan peticiones externas en `native.ts` con validación de origen, URL, clave y tamaño. Las **doce add-ons comunitarias** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`.
+El panel principal (`components/CordyPanel.tsx`) muestra automáticamente una pestaña por cada módulo registrado, una sección de compatibilidad con los conflictos activos y un botón para aplicar una configuración de menos conflictos. Los módulos **Misiones** y **Dispositivo** demuestran el patrón completo: lectura de tiendas del cliente, planificación/configuración, runtime con cancelación y limpieza, adornos de mensaje, ajustes propios y avisos de convivencia. **Personalización** sirve de ejemplo para módulos visuales sin parches estáticos: inyección y retirada de CSS dinámico, observadores del DOM limitados a su objetivo y limpieza completa en `stop()`. **Dictado por voz** sirve de ejemplo para módulos que añaden un botón a la barra del chat, graban audio con el micrófono de Discord y delegan peticiones externas en `native.ts` con validación de origen, URL, clave y tamaño. Las **doce add-ons comunitarias** y las **dieciocho add-ons portadas** siguen el mismo contrato con `ModulePanel`, guards en tiempo de ejecución, parches estáticos declarados en `index.tsx` y adaptación de ajustes mediante `createCordySettings`. Los módulos con proceso principal (**ZipPreview** y **ExportToMarkdown**) colocan su código nativo en `modules/<id>/native.ts` y lo exponen a través de wrappers con validación en el `native.ts` raíz.
 
 ### Estructura del proyecto
 
 ```text
 Cordy/
 ├── index.tsx                     # Definición del plugin Vencord y eventos Flux
-├── native.ts                     # Proceso principal: peticiones a discordsays.com y transcripción de dictado sin CSP
+├── native.ts                     # Proceso principal: Discord Says, dictado, descarga de ZIP y registro de ExportToMarkdown
 ├── settings.ts                   # Ajustes del plugin
 ├── components/
 │   └── CordyPanel.tsx            # Panel con pestañas y avisos de compatibilidad
@@ -423,9 +497,27 @@ Cordy/
 │   ├── betterBlockIgnore/        # BetterBlockIgnore (kamaras, basado en NoBlockedMessages)
 │   ├── compactDMBar/             # CompactDMBar (itsmeares)
 │   ├── entranceSounds/           # EntranceSounds (itsmeares)
-│   └── antiRickroll/             # AntiRickroll (Nandak070)
+│   ├── antiRickroll/             # AntiRickroll (Nandak070)
+│   ├── betterPollDetails/        # BetterPollDetails (lethied, Equicord)
+│   ├── unreadCountBadge/         # UnreadCountBadge (Joona, Equicord)
+│   ├── mediaPlaybackSpeed/       # MediaPlaybackSpeed (D3SOX, Equicord)
+│   ├── replyPingControl/         # ReplyPingControl (ant0n, MrDiamond y keircn, Equicord)
+│   ├── findReply/                # FindReply (newwares, Equicord/Vencord)
+│   ├── betterInvites/            # BetterInvites (iamme y thororen, Equicord)
+│   ├── messageLinkTooltip/       # MessageLinkTooltip (Kyuuhachi, Equicord)
+│   ├── exportMessages/           # ExportMessages (veygax y dat_insanity, Equicord)
+│   ├── downloadAllAttachments/   # DownloadAllAttachments (dhopcs y ShaunLWM, Equicord)
+│   ├── splitLargeMessages/       # SplitLargeMessages (Reycko y justjxke, Equicord)
+│   ├── recentDMSwitcher/         # RecentDMSwitcher (mmeta, Equicord)
+│   ├── voiceRejoin/              # VoiceRejoin (omaw y keircn, Equicord)
+│   ├── ignoreCalls/              # IgnoreCalls (TheArmagan y thororen, Equicord)
+│   ├── contentWarning/           # ContentWarning (camila314, Equicord)
+│   ├── zipPreview/               # ZipPreview (justjxke, Equicord; native.ts propio)
+│   ├── globalSearch/             # Global Search (Jaisal/AtomicByte)
+│   ├── focusMode/                # FocusMode (AutumnVN)
+│   └── exportToMarkdown/         # ExportToMarkdown (miwgel, MIT; native.ts propio)
 ├── scripts/
-│   └── instalar.sh               # Copia el plugin (incluido native.ts) a Vencord
+│   └── instalar.sh               # Copia el plugin (incluido native.ts y modules/) a Vencord
 ├── CHANGELOG.md
 ├── DESARROLLO.md                 # Pasos recurrentes de desarrollo, build e inyección
 ├── LICENSE
@@ -452,3 +544,5 @@ pnpm build
 ## Licencia
 
 Cordy se distribuye bajo la licencia **GNU General Public License v3.0 o posterior** (`GPL-3.0-or-later`). Consulta [LICENSE](LICENSE).
+
+Las add-ons portadas conservan la atribución y la licencia de sus proyectos originales: **ExportToMarkdown** (miwgel) usa **MIT** y el resto de add-ons portadas de Vencord/Equicord, Global Search y FocusMode usan **GPL-3.0-or-later**. Los avisos completos figuran en la cabecera de cada archivo, en los paneles de créditos de Cordy y en las tablas de este README.

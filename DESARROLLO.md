@@ -72,12 +72,14 @@ El ciclo normal es este:
 
 ## Cambios en `native.ts`
 
-`native.ts` se compila en el proceso principal de Vencord (`dist/vencordDesktopMain.js` o equivalente) y no en el renderer. Por eso, cada vez que lo modifiques:
+`native.ts` se compila en el proceso principal de Vencord (`dist/vencordDesktopMain.js` o equivalente) y no en el renderer. Lo mismo ocurre con el código nativo de los módulos (`modules/zipPreview/native.ts` y `modules/exportToMarkdown/native.ts`), que se importa desde el `native.ts` raíz. Por eso, cada vez que modifiques cualquiera de ellos:
 
-1. Ejecuta `./scripts/instalar.sh /ruta/a/Vencord`.
+1. Ejecuta `./scripts/instalar.sh /ruta/a/Vencord` (copia también `modules/` de forma recursiva).
 2. Ejecuta `pnpm build`.
 3. Reinicia Discord por completo.
 4. Si los helpers nativos no aparecen en `VencordNative.pluginHelpers.Cordy`, vuelve a ejecutar `pnpm inject` y reinicia de nuevo.
+
+Los nombres expuestos en `VencordNative.pluginHelpers.Cordy` son los exports del `native.ts` raíz: `discordSaysAchievement`, `dictadoTranscribe`, `fetchDiscordAttachment`, `initLog` y `debugLog`. Los wrappers raíz validan el remitente y los argumentos antes de llamar al código del módulo.
 
 ## Probar el módulo Personalización
 
@@ -107,6 +109,17 @@ El CSS del panel y de las capas vive en `modules/personalizacion/style.css`; tra
 7. Desactiva el módulo mientras grabas o transcribes: el botón debe desaparecer, el micrófono liberarse y no debe insertarse ningún texto pendiente. Al reactivarlo, el botón vuelve a aparecer sin recargar Discord.
 
 Para probar el helper sin claves reales puedes levantar un servidor local que responda en `POST /v1/audio/transcriptions` con `{"text":"hola"}` y usar el proveedor **Personalizado** apuntando a `http://127.0.0.1:<puerto>/v1`. La lógica de validación compartida vive en `modules/dictado/providers.ts` y el helper en `native.ts`; el renderer está en `modules/dictado/runtime.ts`.
+
+## Probar las add-ons portadas
+
+Las dieciocho add-ons portadas (`BetterPollDetails`, `UnreadCountBadge`, `MediaPlaybackSpeed`, `ReplyPingControl`, `FindReply`, `BetterInvites`, `MessageLinkTooltip`, `ExportMessages`, `DownloadAllAttachments`, `SplitLargeMessages`, `RecentDMSwitcher`, `VoiceRejoin`, `IgnoreCalls`, `ContentWarning`, `ZipPreview`, `Global Search`, `FocusMode` y `ExportToMarkdown`) empiezan desactivadas. Tras copiar y compilar, reinicia Discord y actívalas de una en una desde Ajustes → Vencord → Plugins → Cordy:
+
+1. **Parches dinámicos** (se activan sin recargar en su mayoría): comprueba encuestas con **BetterPollDetails**; canales con mensajes sin leer en **UnreadCountBadge** (incluido silenciar y el límite «+99»); control de velocidad en un audio, vídeo y mensaje de voz con **MediaPlaybackSpeed** (recarga si lo activas con Discord abierto); respuestas en **ReplyPingControl** probando lista de permitidos y bloqueados; el botón «Saltar a la respuesta» y el navegador flotante en **FindReply**; invitaciones descubribles con **BetterInvites**; vista previa de enlaces, respuestas y reenvíos con **MessageLinkTooltip**; exportación de un mensaje y del botón de contactos (recarga para los contactos) con **ExportMessages**; descarga de adjuntos y límite de tamaño con **DownloadAllAttachments**; fragmentación de un texto de más de 2000 caracteres con **SplitLargeMessages** (recarga si activas el módulo tras iniciar Discord y no puedes escribir el texto largo); Ctrl+Tab y Ctrl+Mayús+Tab en **RecentDMSwitcher**; ignorar y descartar llamadas en **IgnoreCalls**; difuminado y revelado con **ContentWarning**; y el modo concentración con listas blancas en **FocusMode**.
+2. **Reconexión de voz**: con **VoiceRejoin** activado, entra en un canal de voz, cierra Discord por completo, vuelve a abrirlo y comprueba que se reconecta tras el retraso configurado siempre que el canal siga disponible y no se haya superado la caducidad. Prueba también a salir del canal antes de cerrar para verificar que no reconecta.
+3. **Global Search**: activa el módulo y pulsa la lupa de la barra del chat; busca en MD y en todos los servidores, carga más resultados y haz clic en uno para comprobar el cambio de canal y el salto al mensaje. Si Discord limita peticiones o devuelve un formato inesperado, revisa la consola con el prefijo `Cordy.GlobalSearch`.
+4. **ZipPreview**: adjunta un ZIP pequeño con una carpeta, un `.txt` y una imagen, y despliega la vista previa en el mensaje. En escritorio debe aparecer el diálogo de confirmación del proceso principal; cancélalo y comprueba que no se descarga, y vuelve a aceptarlo para explorar carpetas, abrir el texto y ver la imagen. Comprueba que al desactivar el módulo se limpia la caché en memoria.
+5. **ExportToMarkdown**: abre el menú contextual de un canal con poco historial y elige **Exportar a Markdown**; prueba un intervalo de fechas, cancela una exportación en curso, copia al portapapeles y descarga el archivo. Con `exportMarkdownDebugMode` activado debe crearse `cordy-export-to-markdown-debug.log` en la carpeta de datos local de Discord (puedes localizarla con `app.getPath("userData")` en desarrollo) y no debe escribirse nada si desactivas el modo.
+6. **Limpieza y conflictos**: desactiva cada módulo y comprueba que desaparecen botones, insignias, vistas previas, parches visuales y atajos; el panel de Cordy debe avisar si está activo el plugin original equivalente. Los módulos con parches estáticos (`MediaPlaybackSpeed`, `SplitLargeMessages` y la exportación de contactos de `ExportMessages`) indican en su ficha si necesitan recarga.
 
 ## Publicar cambios en Cordy
 

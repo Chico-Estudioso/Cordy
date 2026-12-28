@@ -6,6 +6,56 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 Sin cambios pendientes de publicar.
 
+## [v0.6.0] - 2026-12-28
+
+### Añadido
+
+- Dieciocho add-ons portadas como módulos `CordyModule` independientes, todas **desactivadas por defecto**, con atajos y ajustes propios, detección de conflictos y atribución/licencia original:
+  - **BetterPollDetails** (`enableBetterPollDetails`): porcentajes y recuentos de votos visibles en encuestas antes de votar o de que caduquen. Autor original: lethied (Equicord, GPL-3.0-or-later).
+  - **UnreadCountBadge** (`enableUnreadCountBadge`, `unreadShowOnMutedChannels`, `unreadNotificationCountLimit`): insignias numéricas de mensajes sin leer en canales e hilos, con opción para silenciados y límite «+99». Autor original: Joona (Equicord, GPL-3.0-or-later).
+  - **MediaPlaybackSpeed** (`enableMediaPlaybackSpeed`, `mediaDefaultVoiceMessageSpeed`, `mediaDefaultVideoSpeed`, `mediaDefaultAudioSpeed`): control de velocidad de 0,25× a 3,5× para mensajes de voz, audios y vídeos, con velocidad inicial por tipo. Autor original: D3SOX (Equicord, GPL-3.0-or-later).
+  - **ReplyPingControl** (`enableReplyPingControl`, `replyPingAlwaysOnReply`, `replyPingWhitelist`, `replyPingBlacklist`): control de ping al recibir respuestas con listas de permitidos y bloqueados; la lista de bloqueados tiene prioridad. Autores originales: ant0n, MrDiamond y keircn (Equicord, GPL-3.0-or-later).
+  - **FindReply** (`enableFindReply`, `findReplyIncludePings`, `findReplyIncludeAuthor`, `findReplyHideButtonIfNoReply`): botón en el menú del mensaje para saltar a su primera respuesta y recorrer las demás con un navegador flotante, incluyendo opcionalmente menciones o respuestas al autor. Autor original: newwares (Equicord/Vencord, GPL-3.0-or-later).
+  - **BetterInvites** (`enableBetterInvites`): caducidad de la invitación, perfil de quien invita y exploración como observador de servidores descubribles. Autores originales: iamme y thororen (Equicord, GPL-3.0-or-later).
+  - **MessageLinkTooltip** (`enableMessageLinkTooltip`, `messageLinkOnLink`, `messageLinkOnReply`, `messageLinkOnForward`, `messageLinkDisplay`): vista previa al pasar el ratón por enlaces a mensajes, respuestas y reenvíos, con estilo automático, compacto o cómodo. Autor original: Kyuuhachi (Equicord, GPL-3.0-or-later).
+  - **ExportMessages** (`enableExportMessages`, `exportMessagesOpenFileAfterExport`, `exportMessagesExportContacts`): exportación de mensajes a archivo de texto con autor, fecha, adjuntos y embeds; botón opcional en Amigos para copiar contactos y solicitudes en JSON. Autores originales: veygax y dat_insanity (Equicord, GPL-3.0-or-later).
+  - **DownloadAllAttachments** (`enableDownloadAllAttachments`, `downloadAllFileTypes`): descarga de todos los adjuntos de un mensaje en un ZIP (o archivo único), con límite de 1 GB y proxy de Discord como vía principal. Autores originales: dhopcs y ShaunLWM (Equicord, GPL-3.0-or-later).
+  - **SplitLargeMessages** (`enableSplitLargeMessages`, `splitSendDelay`, `splitMode`, `splitInSlowmode`, `slowmodeMax`): división automática de mensajes que superan el límite de Discord en fragmentos consecutivos, con retraso, modo de corte y control de modo lento. Autores originales: Reycko y justjxke (Equicord, GPL-3.0-or-later).
+  - **RecentDMSwitcher** (`enableRecentDMSwitcher`, `rdmsVisualStyle`, `rdmsOverlayMode`, `rdmsAmountOfUsers`, `rdmsOverlayRowLength`, `rdmsOverlayShowAvatars`, `rdmsToastDurationMs`): cambio rápido entre MD y grupos recientes con Ctrl+Tab, superposición estilo Alt+Tab o aviso, e historial local con botón para borrarlo. Autor original: mmeta (Equicord, GPL-3.0-or-later).
+  - **VoiceRejoin** (`enableVoiceRejoin`, `voiceRejoinDelay`, `voiceRejoinTimeout`, `voiceRejoinPreventMode`, `voiceRejoinApplyOnlyToDms`): reconexión automática al último canal de voz o llamada al reiniciar Discord, con retraso, caducidad y protección frente a llamadas terminadas o canales vacíos. Autores originales: omaw y keircn (Equicord, GPL-3.0-or-later).
+  - **IgnoreCalls** (`enableIgnoreCalls`, `ignoreCallsPermanentlyIgnoredUsers`): opciones para ignorar llamadas temporalmente o para siempre desde usuarios y grupos, y botón para descartar llamadas entrantes. Autores originales: TheArmagan y thororen (Equicord, GPL-3.0-or-later).
+  - **ContentWarning** (`enableContentWarning`, `contentWarningWords`, `contentWarningOnClick`): difuminado de mensajes con las palabras o frases configuradas hasta revelarlos con el ratón o clic. Autor original: camila314 (Equicord, GPL-3.0-or-later).
+  - **ZipPreview** (`enableZipPreview`): exploración de adjuntos ZIP desde el mensaje con carpetas, vista de texto e imágenes, límite de 50 MB, 1000 entradas y 10 MB por vista previa; incluye código nativo propio con confirmación de descarga en escritorio. Autor original: justjxke (Equicord, GPL-3.0-or-later).
+  - **Global Search** (`enableGlobalSearch`): lupa en la barra del chat para buscar mensajes por contenido en todos los MD o servidores, con paginación y salto directo al resultado. Autor original: Jaisal/AtomicByte (GPL-3.0-or-later).
+  - **FocusMode** (`enableFocusMode`, `focusModeServerWhitelist`, `focusModeDmWhitelist`): oculta y silencia servidores y canales privados fuera de las listas blancas, editable por ID o desde los menús contextuales. Autor original: AutumnVN (GPL-3.0-or-later).
+  - **ExportToMarkdown** (`enableExportToMarkdown`, `exportMarkdownIncludeEmbeds`, `exportMarkdownIncludeReactions`, `exportMarkdownIncludeAttachments`, `exportMarkdownIncludeEditHistory`, `exportMarkdownIncludePinIndicator`, `exportMarkdownIncludeSystemMessages`, `exportMarkdownBatchDelay`, `exportMarkdownDebugMode`): exportación del historial de canales, hilos, MD y grupos a Markdown por intervalos de fechas, con respuestas, embeds, adjuntos, reacciones, mensajes fijados, sistema, historial de ediciones opcional, reintentos y registro de depuración. Autor original: miwgel (MIT).
+- 62 claves nuevas en `settings.ts` para los ajustes de los dieciocho módulos portados.
+- Helpers nativos nuevos en `native.ts`: `fetchDiscordAttachment` (descarga de adjuntos ZIP de Discord con validación de remitente y ruta), `initLog` y `debugLog` (registro de depuración de ExportToMarkdown con validación de remitente, tipos y tamaño). El código nativo original vive en `modules/zipPreview/native.ts` y `modules/exportToMarkdown/native.ts`.
+- Archivos propios de los módulos portados: estilos CSS adaptados a prefijos `cordy-`, componentes, utilidades y textos en español; `modules/zipPreview/` incluye `components.tsx`, `utils.ts`, `native.ts` y `style.css`, y `modules/exportToMarkdown/` incluye `constants.ts`, `dateUtils.ts`, `fetchMessages.ts`, `formatMarkdown.ts`, `ExportModal.tsx`, `debug.ts`, `native.ts` e `index.tsx`.
+
+### Cambios
+
+- `modules/index.ts` registra los 34 módulos (4 propios, 12 comunitarios y 18 portados).
+- `index.tsx` importa y agrega los parches estáticos de los módulos portados, expone los helpers que usan los parches, declara las dependencias `ChatInputButtonAPI`, `MessagePopoverAPI` y `MessageEventsAPI` y amplía los términos de búsqueda.
+- Importación de `@components`, `@api` y `@webpack` de Vencord en lugar de APIs específicas de Equicord; se sustituyen helpers de Equicord por equivalentes de Vencord (por ejemplo `DiscordNative.fileManager.showItemInFolder` en ExportMessages y los wrappers nativos de Cordy en ZipPreview/ExportToMarkdown).
+- Documentación actualizada en `README.md` (tabla de add-ons portadas, autores, licencias, estados de recarga, ajustes y limitaciones, estructura del proyecto y licencias), `CHANGELOG.md` con esta versión y `DESARROLLO.md` con la prueba de los módulos portados y sus helpers nativos.
+
+### Seguridad y compatibilidad
+
+- Las dieciocho add-ons portadas empiezan desactivadas; sus guards en tiempo de ejecución respetan el estado del módulo y de sus ajustes. Los módulos con parches estáticos indican cuándo hace falta recargar Discord.
+- Se conservan atribución, avisos de copyright y licencias originales en todas las cabeceras, paneles de créditos y documentación; Cordy sigue sin registrar plugins adicionales en Vencord.
+- Los wrappers nativos validan el remitente de Discord (`isTrustedSender`) y los argumentos; `fetchDiscordAttachment` solo acepta rutas de adjuntos de `cdn.discordapp.com` con confirmación nativa y límite de 50 MB, y el registro de ExportToMarkdown permanece en la carpeta de datos local de Discord.
+- Se mantienen sin cambios Misiones, Dispositivo, Personalización, Dictado por voz, las doce add-ons comunitarias, `./scripts/instalar.sh` y la instalación.
+
+### Limitaciones conocidas
+
+- **MediaPlaybackSpeed**, **SplitLargeMessages** (para escribir mensajes largos si se activa tras iniciar Discord) y la exportación de contactos de **ExportMessages** pueden requerir recargar Discord para aplicar sus parches estáticos.
+- **Global Search** depende de los endpoints internos de búsqueda de Discord y de la sesión del cliente; puede fallar o limitar peticiones.
+- **ExportToMarkdown** puede tardar en canales grandes y el historial de ediciones solo está disponible si otro plugin como MessageLogger lo guarda localmente.
+- **ZipPreview** necesita la app de escritorio para usar el proceso principal con confirmación; en navegador recurre a la descarga desde el renderer.
+- **RecentDMSwitcher** captura Ctrl+Tab mientras está activo y puede chocar con atajos de Discord u otros plugins.
+- **BetterInvites** solo explora servidores descubribles; **FocusMode** solo oculta y silencia sin abandonar servidores ni modificar mensajes.
+
 ## [v0.5.1] - 2026-12-27
 
 ### Cambios
