@@ -4,7 +4,10 @@ Todos los cambios relevantes de Cordy se documentan en este archivo.
 
 ## [No publicado]
 
-Sin cambios pendientes de publicar.
+### Añadido
+
+- Guía de instalación por sistema operativo en `INSTALACION.md` (Windows, macOS y Linux), enlazada desde `README.md` y `DESARROLLO.md`.
+- Script `scripts/instalar.ps1` para copiar Cordy a Vencord en Windows con PowerShell, equivalente a `scripts/instalar.sh`.
 
 ## [v0.8.0] - 2026-12-28
 
