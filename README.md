@@ -209,23 +209,35 @@ Si quieres el modo más conservador, deja todas las add-ons comunitarias desacti
 
 ## Instalación
 
-Cordy es un **userplugin** de Vencord: se coloca dentro de una copia local de Vencord y se compila con él.
+Cordy es un **userplugin** de Vencord: se coloca dentro de una copia local de Vencord y se compila con él. Tienes una guía detallada para **Windows**, **macOS** y **Linux** en [INSTALACION.md](INSTALACION.md).
 
 ### Requisitos
 
 - Node.js 18 o superior (probado con Node 22).
 - [pnpm](https://pnpm.io/).
+- [Git](https://git-scm.com/).
 - Una copia local de Vencord (por ejemplo, `git clone https://github.com/Vendicated/Vencord`).
 
 ### Instalación con el script
 
+**Linux y macOS:**
+
 ```bash
 git clone https://github.com/Chico-Estudioso/Cordy.git
 cd Cordy
+chmod +x scripts/instalar.sh
 ./scripts/instalar.sh /ruta/a/tu/Vencord
 ```
 
-El script copia los archivos del plugin en `Vencord/src/userplugins/cordy`, incluido `native.ts` y todo `modules/` de forma recursiva (también los `native.ts` internos de los módulos). No uses un symlink directo a este repositorio: el empaquetador de Vencord puede resolver los alias `@components/*`, `@webpack/*`, etc. fuera de `src/` y fallar al compilar.
+**Windows (PowerShell):**
+
+```powershell
+git clone https://github.com/Chico-Estudioso/Cordy.git
+cd Cordy
+powershell -ExecutionPolicy Bypass -File .\scripts\instalar.ps1 -VencordDir C:\ruta\a\tu\Vencord
+```
+
+Los scripts copian los archivos del plugin en `Vencord/src/userplugins/cordy`, incluidos `native.ts` y todo `modules/` de forma recursiva (también los `native.ts` internos de los módulos). No uses un symlink directo a este repositorio: el empaquetador de Vencord puede resolver los alias `@components/*`, `@webpack/*`, etc. fuera de `src/` y fallar al compilar.
 
 Después compila e inyecta Vencord:
 
@@ -545,9 +557,11 @@ Cordy/
 │   ├── focusMode/                # FocusMode (AutumnVN)
 │   └── exportToMarkdown/         # ExportToMarkdown (miwgel, MIT; native.ts propio)
 ├── scripts/
-│   └── instalar.sh               # Copia el plugin (incluido native.ts y modules/) a Vencord
+│   ├── instalar.sh               # Copia el plugin (incluido native.ts y modules/) a Vencord en Linux/macOS
+│   └── instalar.ps1              # Copia el plugin a Vencord en Windows (PowerShell)
 ├── CHANGELOG.md
 ├── DESARROLLO.md                 # Pasos recurrentes de desarrollo, build e inyección
+├── INSTALACION.md                # Guía de instalación para Windows, macOS y Linux
 ├── LICENSE
 └── README.md
 ```

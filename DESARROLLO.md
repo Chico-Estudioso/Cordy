@@ -8,6 +8,8 @@ Este documento reúne los pasos que hay que repetir al modificar Cordy y querer 
 - Una copia local de Vencord (por ejemplo en `../Vencord` respecto a Cordy).
 - Discord de escritorio con Vencord inyectado (para probar en la app real).
 
+Si usas **Windows**, la guía por sistema operativo y el script `scripts/instalar.ps1` están en [INSTALACION.md](INSTALACION.md).
+
 La **primera vez** que se prepara el entorno de desarrollo:
 
 ```bash
