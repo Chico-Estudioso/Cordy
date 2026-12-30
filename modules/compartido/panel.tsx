@@ -36,7 +36,7 @@ export function ModulePanel({ description, authors, license, notes, children }: 
             {description && (
                 <div className="cordy-info-block">
                     <div className="cordy-info-heading">
-                        <CordyIcon name="info" size={15} />
+                        <CordyIcon name="info" size={18} />
                         <span>Detalles</span>
                     </div>
                     <p>{description}</p>
@@ -46,7 +46,7 @@ export function ModulePanel({ description, authors, license, notes, children }: 
             {notes && notes.length > 0 && (
                 <div className="cordy-info-block">
                     <div className="cordy-info-heading">
-                        <CordyIcon name="info" size={15} />
+                        <CordyIcon name="info" size={18} />
                         <span>Notas y compatibilidad</span>
                     </div>
                     <ul className="cordy-notes">
@@ -59,7 +59,7 @@ export function ModulePanel({ description, authors, license, notes, children }: 
 
             <div className="cordy-info-block cordy-credits">
                 <div className="cordy-info-heading">
-                    <CordyIcon name="shield" size={15} />
+                    <CordyIcon name="shield" size={18} />
                     <span>Créditos y licencia</span>
                 </div>
                 <p><strong>Autores originales:</strong> {authors}.</p>

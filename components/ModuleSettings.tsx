@@ -155,7 +155,7 @@ function SelectControl({ setting, value }: { setting: ResolvedSetting; value: an
                     </option>
                 ))}
             </select>
-            <CordyIcon name="chevronDown" size={16} className="cordy-select-chevron" />
+            <CordyIcon name="chevronDown" size={19} className="cordy-select-chevron" />
         </div>
     );
 }

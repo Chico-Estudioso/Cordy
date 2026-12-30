@@ -47,13 +47,13 @@
 }
 
 .cordy-dictado-label {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-normal, #dbdee1);
 }
 
 .cordy-dictado-help {
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.35;
     color: var(--text-muted, #949ba4);
 }
@@ -62,7 +62,7 @@
     padding: 1px 4px;
     border-radius: 4px;
     background: var(--background-mod-strong, rgba(255, 255, 255, 0.1));
-    font-size: 11px;
+    font-size: 12.5px;
 }
 
 .cordy-dictado-input,
@@ -70,12 +70,12 @@
 .cordy-dictado-textarea {
     box-sizing: border-box;
     width: 100%;
-    padding: 8px 10px;
+    padding: 10px 12px;
     border: 1px solid var(--border-normal, rgba(255, 255, 255, 0.16));
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--background-mod-normal, rgba(255, 255, 255, 0.06));
     color: var(--text-normal, #dbdee1);
-    font-size: 14px;
+    font-size: 15.5px;
     font-family: inherit;
 }
 
@@ -125,6 +125,6 @@
 .cordy-dictado-range-value {
     min-width: 4em;
     text-align: right;
-    font-size: 12px;
+    font-size: 14px;
     color: var(--text-muted, #949ba4);
 }

@@ -74,7 +74,7 @@ function ConflictCard({ conflict }: { conflict: ActiveConflict; }) {
     return (
         <div className="cordy-conflict" data-severity={conflict.severity} data-enabled={conflict.moduleEnabled}>
             <span className="cordy-conflict-icon" data-severity={conflict.severity}>
-                <CordyIcon name={conflict.severity === "danger" ? "alert" : "info"} size={17} />
+                <CordyIcon name={conflict.severity === "danger" ? "alert" : "info"} size={20} />
             </span>
             <div className="cordy-conflict-body">
                 <div className="cordy-conflict-title">
@@ -119,7 +119,7 @@ function ModuleDetail({ module, enabled, conflicts }: { module: CordyModule; ena
         <article className="cordy-detail" data-enabled={enabled}>
             <header className="cordy-detail-header">
                 <span className="cordy-detail-icon" data-origin={catalog.origin}>
-                    <CordyIcon name={catalog.icon} size={26} />
+                    <CordyIcon name={catalog.icon} size={34} />
                 </span>
                 <div className="cordy-detail-heading">
                     <div className="cordy-badges">
@@ -139,6 +139,16 @@ function ModuleDetail({ module, enabled, conflicts }: { module: CordyModule; ena
                     </div>
                     <h3>{module.name}</h3>
                     <p>{module.description}</p>
+                    <div className="cordy-detail-meta">
+                        <span className="cordy-meta-chip">
+                            <span>ID</span>
+                            <code>{module.id}</code>
+                        </span>
+                        <span className="cordy-meta-chip">
+                            <span>Ajustes</span>
+                            <strong>{genericSettings.length > 0 ? genericSettings.length : catalog.ownSettings ? "Panel propio" : "Ninguno"}</strong>
+                        </span>
+                    </div>
                 </div>
                 <div className="cordy-detail-toggle">
                     <CordySwitch
@@ -153,7 +163,7 @@ function ModuleDetail({ module, enabled, conflicts }: { module: CordyModule; ena
 
             {!enabled && (
                 <div className="cordy-state-banner" data-tone="muted">
-                    <CordyIcon name="info" size={17} />
+                    <CordyIcon name="info" size={21} />
                     <span>
                         Este módulo está desactivado y no ejecuta ninguna función. Puedes revisar o preparar su configuración
                         y activarlo cuando quieras con el interruptor.
@@ -163,7 +173,7 @@ function ModuleDetail({ module, enabled, conflicts }: { module: CordyModule; ena
 
             {catalog.restart && (
                 <div className="cordy-state-banner" data-tone="warning">
-                    <CordyIcon name="alert" size={17} />
+                    <CordyIcon name="alert" size={21} />
                     <span>
                         {catalog.restart === "partial"
                             ? "Algunas partes de este módulo usan parches estáticos de Discord: si lo activas o desactivas con Discord abierto, puede hacer falta recargar Discord para aplicar esos cambios."
@@ -181,13 +191,13 @@ function ModuleDetail({ module, enabled, conflicts }: { module: CordyModule; ena
                         onClick={() => setSettingsOpen(open => !open)}
                     >
                         <span className="cordy-settings-title">
-                            <CordyIcon name="sliders" size={18} />
+                            <CordyIcon name="sliders" size={22} />
                             <span>Ajustes del módulo</span>
                             <span className="cordy-count">{genericSettings.length}</span>
                         </span>
                         <span className="cordy-settings-action">
                             {settingsOpen ? "Ocultar" : "Mostrar"}
-                            <CordyIcon name="chevronDown" size={16} className={settingsOpen ? "cordy-chevron cordy-chevron-open" : "cordy-chevron"} />
+                            <CordyIcon name="chevronDown" size={19} className={settingsOpen ? "cordy-chevron cordy-chevron-open" : "cordy-chevron"} />
                         </span>
                     </button>
                     {settingsOpen && (
@@ -208,6 +218,7 @@ function ModuleDetail({ module, enabled, conflicts }: { module: CordyModule; ena
 export default function CordyPanel() {
     settings.use();
     const [activeId, setActiveId] = useState(modules[0]?.id ?? "");
+    const [detailOpen, setDetailOpen] = useState(false);
     const [query, setQuery] = useState("");
     const [originFilter, setOriginFilter] = useState<OriginFilter>("all");
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
@@ -244,11 +255,11 @@ export default function CordyPanel() {
     }
 
     return (
-        <div className="cordy-panel">
+        <div className="cordy-panel" data-detail-open={detailOpen}>
             <header className="cordy-hero">
                 <div className="cordy-hero-glow" aria-hidden="true" />
                 <div className="cordy-hero-main">
-                    <CordyLogo size={54} />
+                    <CordyLogo size={68} />
                     <div className="cordy-hero-copy">
                         <span className="cordy-hero-eyebrow">Suite modular para Vencord</span>
                         <h2>Cordy</h2>
@@ -284,7 +295,7 @@ export default function CordyPanel() {
                         >
                             <span className="cordy-conflicts-title">
                                 <span className="cordy-conflicts-icon" data-tone={actionableConflicts.length > 0 ? "warning" : "info"}>
-                                    <CordyIcon name={actionableConflicts.length > 0 ? "alert" : "shield"} size={18} />
+                                    <CordyIcon name={actionableConflicts.length > 0 ? "alert" : "shield"} size={21} />
                                 </span>
                                 <span>Compatibilidad con otros plugins</span>
                                 <span className="cordy-count">{conflicts.length}</span>
@@ -296,7 +307,7 @@ export default function CordyPanel() {
                             </span>
                             <CordyIcon
                                 name="chevronDown"
-                                size={17}
+                                size={20}
                                 className={conflictsOpen ? "cordy-chevron cordy-chevron-open" : "cordy-chevron"}
                             />
                         </button>
@@ -331,7 +342,7 @@ export default function CordyPanel() {
             <div className="cordy-layout">
                 <aside className="cordy-sidebar" aria-label="Lista de módulos de Cordy">
                     <div className="cordy-search">
-                        <CordyIcon name="search" size={17} className="cordy-search-icon" />
+                        <CordyIcon name="search" size={21} className="cordy-search-icon" />
                         <input
                             className="cordy-search-input"
                             type="search"
@@ -348,7 +359,7 @@ export default function CordyPanel() {
                                 aria-label="Borrar búsqueda"
                                 onClick={() => setQuery("")}
                             >
-                                <CordyIcon name="close" size={14} />
+                                <CordyIcon name="close" size={17} />
                             </button>
                         )}
                     </div>
@@ -399,7 +410,7 @@ export default function CordyPanel() {
                         {filteredModules.length === 0 && (
                             <div className="cordy-empty-list">
                                 <span className="cordy-empty-icon">
-                                    <CordyIcon name="search" size={23} />
+                                    <CordyIcon name="search" size={28} />
                                 </span>
                                 <strong>Sin resultados</strong>
                                 <p>No hay módulos que coincidan con los filtros seleccionados.</p>
@@ -436,10 +447,13 @@ export default function CordyPanel() {
                                                     type="button"
                                                     className="cordy-module-main"
                                                     aria-pressed={selected}
-                                                    onClick={() => setActiveId(module.id)}
+                                                    onClick={() => {
+                                                        setActiveId(module.id);
+                                                        setDetailOpen(true);
+                                                    }}
                                                 >
                                                     <span className="cordy-module-icon" data-origin={catalog.origin}>
-                                                        <CordyIcon name={catalog.icon} size={17} />
+                                                        <CordyIcon name={catalog.icon} size={20} />
                                                     </span>
                                                     <span className="cordy-module-text">
                                                         <span className="cordy-module-name">{module.name}</span>
@@ -463,15 +477,21 @@ export default function CordyPanel() {
 
                 <main className="cordy-detail-pane">
                     {activeModule ? (
-                        <ModuleDetail
-                            key={activeModule.id}
-                            module={activeModule}
-                            enabled={isModuleEnabled(activeModule)}
-                            conflicts={conflicts}
-                        />
+                        <>
+                            <button type="button" className="cordy-detail-back" onClick={() => setDetailOpen(false)}>
+                                <CordyIcon name="chevronLeft" size={20} />
+                                <span>Volver a módulos</span>
+                            </button>
+                            <ModuleDetail
+                                key={activeModule.id}
+                                module={activeModule}
+                                enabled={isModuleEnabled(activeModule)}
+                                conflicts={conflicts}
+                            />
+                        </>
                     ) : (
                         <div className="cordy-empty-detail">
-                            <CordyIcon name="sparkles" size={28} />
+                            <CordyIcon name="sparkles" size={34} />
                             <p>No hay módulos registrados todavía.</p>
                         </div>
                     )}
